@@ -1,0 +1,13 @@
+node_modules/
+dist/
+public/openings.json
+public/pieces/
+public/css/
+test-results/
+playwright-report/
+
+# never commit credentials
+.env
+.env.*
+*.pem
+*.key

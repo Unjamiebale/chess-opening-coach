@@ -1,0 +1,99 @@
+# Chess Opening Coach: project plan
+
+A free website on GitHub Pages that names the opening in a game, shows other openings you could play, suggests how the opponent can counter, and lets you practise any opening.
+
+## Features
+
+1. **Play on the board:** tap a piece, then tap a highlighted square. One person can move both sides, or two people can share the screen. Includes undo, flip and reset.
+2. **Identify:** play moves, paste a PGN, or import a finished game from Lichess or Chess.com by username, and see the opening name and ECO code, updating after every move. Transpositions are matched by position, not only by move order.
+3. **Alternatives:** from the current position, list other named openings you can still reach, and the move that leads to each.
+4. **Counters:** for the other side, list the best replies, with how often each is played and how it scores.
+5. **Learn:** search any opening, step through it, then drill it from either colour. Missed lines come back sooner. Progress is saved in the browser.
+
+**Players:** all levels, on phones and computers. A level selector sets the rating range for statistics, and includes a masters option. Explanations use plain language.
+
+"Any opening" means every opening and variation in the Lichess opening dataset.
+
+## Constraints
+
+- **Free:** GitHub Pages hosting, a public repository, no paid services.
+- **Static only:** there is no server, so no secret key can be stored in the site.
+- **Fair play:** using this during an online game against another person breaks Lichess and Chess.com rules and can get the account banned. The site is for study, review, and casual games where both players agree. It does not read moves from live games.
+
+## Technology
+
+| Part | Choice | Licence |
+|---|---|---|
+| Build | Vite + TypeScript | MIT / Apache-2.0 |
+| Rules and PGN | chess.js | BSD-2-Clause |
+| Board | cm-chessboard | MIT |
+| Opening names | [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) | CC0 |
+| Move statistics | Lichess Opening Explorer (`explorer.lichess.org`) | Free, needs sign-in |
+| Tests | Vitest, Playwright | MIT / Apache-2.0 |
+| Deploy | GitHub Actions to GitHub Pages | free for public repos |
+
+Statistics by rating level need "Sign in with Lichess" (OAuth with PKCE, which works from a static site). The masters statistics answered without sign-in when tested on 16 December 2026, but the API spec lists sign-in for them too, so do not rely on it. Names, alternatives and drills must work without signing in. Without statistics, counters show known replies from the dataset, with no claim that they are best.
+
+Game import reads finished games only, from the public Lichess and Chess.com APIs. In testing on 16 December 2026, Lichess returned "Not found" for game downloads without sign-in, so the site sends the sign-in token when there is one.
+
+A chess engine (Stockfish) is left for later: it is GPL-3.0 and a large download.
+
+## Layout
+
+```
+src/
+  data/       generated opening index
+  openings/   identify, alternatives, counters
+  explorer/   Lichess sign-in, requests, caching
+  import/     Lichess and Chess.com game import
+  trainer/    drills and review schedule
+  ui/         board and pages
+scripts/      build the index from the TSV files
+tests/
+.github/workflows/deploy.yml
+```
+
+## Milestones
+
+Each one ends with something that runs and has passing tests.
+
+- [x] 1. Project skeleton, tap-to-move board, deploy to GitHub Pages
+- [x] 2. Build the opening index; identify openings from moves, PGN and imported games
+- [x] 3. Alternatives panel
+- [x] 4. Lichess sign-in and counters panel
+- [x] 5. Opening search, lessons and drills
+- [ ] 6. Mobile layout, accessibility, README
+
+## Network access needed during development
+
+| Host | Why |
+|---|---|
+| `github.com`, `api.github.com`, `raw.githubusercontent.com` | code and opening data (reachable now) |
+| `registry.npmjs.org` | packages (reachable now) |
+| `lichess.org` | sign-in and game import (approved; the home page shows a bot check to scripts) |
+| `explorer.lichess.org` | move statistics (reachable now) |
+| `api.chess.com` | game import (needs approval) |
+| `unjamiebale.github.io` | checking the published site (needs approval) |
+
+Node.js is not installed in the sandbox. Install it with `sudo apt-get install nodejs-24`.
+
+## Decisions
+
+- GitHub account `Unjamiebale`; public repository `chess-opening-coach`.
+- Site address: `https://unjamiebale.github.io/chess-opening-coach/`
+- Input: tapping the board, PGN, and import from Lichess or Chess.com.
+- All skill levels; phones and computers.
+- No preference for name or look; keep the working name.
+
+- Sign in with Lichess: approved.
+
+## Open questions
+
+- None at present.
+
+## Still to check
+
+- Real Lichess sign-in, level statistics and game import (tests use fakes).
+- Real Chess.com import.
+- A real phone.
+- Accessibility review and keyboard-only play (milestone 6).

@@ -1,0 +1,152 @@
+import { Chess } from 'chess.js'
+import type { Book, Opening } from '../openings/book'
+import { loadProgress, record } from '../trainer/schedule'
+import { Board } from './board'
+import { describe, numbered } from './describe'
+import { $, h } from './dom'
+
+export function setUpLearn(book: Book, analyse: (moves: string[], ply: number) => void) {
+  let opening: Opening | undefined
+  let side: 'w' | 'b' = 'w'
+  let mode: 'study' | 'practise' = 'study'
+  let ply = 0
+  let wrong = 0
+  let clean = true
+  let timer: number | undefined
+
+  const board = new Board($('learn-board'), (from, to, promotion) => {
+    if (!opening) return
+    const game = gameAt(ply)
+    if (mode !== 'practise' || ply >= opening.moves.length || game.turn() !== side) return show()
+    const move = game.move({ from, to, promotion })
+    if (move.san === opening.moves[ply]) {
+      ply++
+      wrong = 0
+      say(`Correct: ${move.san}.`)
+      advance()
+    } else {
+      clean = false
+      wrong++
+      show()
+      say(`${move.san} is not the move in this line. Try again.`)
+      if (wrong >= 2) {
+        const answer = gameAt(ply).move(opening.moves[ply])
+        board.hint(answer.from, answer.to)
+        say(`The move is ${answer.san}. ${describe(answer)}`)
+      }
+    }
+  })
+
+  function gameAt(count: number): Chess {
+    const game = new Chess()
+    for (const san of opening!.moves.slice(0, count)) game.move(san)
+    return game
+  }
+
+  const say = (text: string) => ($('lesson-feedback').textContent = text)
+
+  function show(): void {
+    const game = gameAt(ply)
+    board.show(game.fen(), game.history({ verbose: true }).at(-1))
+    $('lesson-progress').textContent = `${ply} of ${opening!.moves.length} moves`
+  }
+
+  /** In practice, plays the other side's moves and notices the end of the line. */
+  function advance(): void {
+    show()
+    clearTimeout(timer)
+    if (ply >= opening!.moves.length) {
+      const next = record(opening!.name, side, clean)
+      const days = Math.round((next.due - Date.now()) / 86_400_000)
+      say(clean ? `Line complete with no mistakes. Practise it again in ${days} day${days === 1 ? '' : 's'}.` : 'Line complete. It stays on your list to practise again.')
+      renderDue()
+    } else if (gameAt(ply).turn() !== side) {
+      timer = setTimeout(() => {
+        ply++
+        advance()
+      }, 600)
+    }
+  }
+
+  function start(next: 'study' | 'practise'): void {
+    mode = next
+    ply = 0
+    wrong = 0
+    clean = true
+    clearTimeout(timer)
+    $('study-controls').hidden = mode !== 'study'
+    $('mode-study').ariaPressed = String(mode === 'study')
+    $('mode-practise').ariaPressed = String(mode === 'practise')
+    board.orient(side)
+    if (mode === 'study') {
+      show()
+      say('Press Next to see each move.')
+    } else {
+      say(`You play ${side === 'w' ? 'White' : 'Black'}. Make your move on the board.`)
+      advance()
+    }
+  }
+
+  function open(chosen: Opening, chosenSide?: 'w' | 'b'): void {
+    opening = chosen
+    // By default you play whoever makes the last, defining move.
+    side = chosenSide ?? (chosen.moves.length % 2 ? 'w' : 'b')
+    $<HTMLSelectElement>('lesson-side').value = side
+    $('lesson').hidden = false
+    $('lesson-eco').textContent = chosen.eco
+    $('lesson-name').textContent = chosen.name
+    $('lesson-moves').textContent = numbered(chosen.moves)
+    start('study')
+  }
+
+  function step(by: number): void {
+    if (!opening) return
+    ply = Math.max(0, Math.min(ply + by, opening.moves.length))
+    show()
+    const last = gameAt(ply).history({ verbose: true }).at(-1)
+    say(last ? describe(last) : 'Press Next to see each move.')
+  }
+
+  function item(o: Opening, note: string, chosenSide?: 'w' | 'b'): HTMLLIElement {
+    return h('li', {}, h('button', { type: 'button', onclick: () => open(o, chosenSide) },
+      h('strong', {}, o.eco), h('span', {}, o.name), h('small', {}, note)))
+  }
+
+  function renderDue(): void {
+    const due = loadProgress()
+      .filter((p) => p.due <= Date.now())
+      .sort((a, b) => a.box - b.box || a.due - b.due)
+    const items = due.flatMap((p) => {
+      const o = book.openings.find((x) => x.name === p.name)
+      return o ? [item(o, `as ${p.side === 'w' ? 'White' : 'Black'}`, p.side)] : []
+    })
+    $('due').hidden = !items.length
+    $('due-list').replaceChildren(...items)
+  }
+
+  function search(): void {
+    const query = $<HTMLInputElement>('search').value
+    const results = book.search(query)
+    $('search-status').textContent = !results.length
+      ? 'No openings match.'
+      : results.length === 50
+        ? `Showing 50 of ${book.openings.length.toLocaleString()} openings. Type to narrow the list.`
+        : `${results.length} found.`
+    $('search-list').replaceChildren(...results.map((o) => item(o, numbered(o.moves))))
+  }
+
+  $('search').oninput = search
+  $('mode-study').onclick = () => start('study')
+  $('mode-practise').onclick = () => start('practise')
+  $('lesson-side').onchange = () => {
+    side = $<HTMLSelectElement>('lesson-side').value as 'w' | 'b'
+    start(mode)
+  }
+  $('lesson-back').onclick = () => step(-1)
+  $('lesson-next').onclick = () => step(1)
+  $('lesson-analyse').onclick = () => opening && analyse(opening.moves, opening.moves.length)
+
+  search()
+  renderDue()
+  return { open, refresh: renderDue }
+}

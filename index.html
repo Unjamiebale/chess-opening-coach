@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://lichess.org https://explorer.lichess.org https://api.chess.com; base-uri 'none'">
+  <meta name="description" content="Name chess openings, find counters and practise any line.">
+  <title>Chess Opening Coach</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♞</text></svg>">
+  <link rel="stylesheet" href="./css/chessboard.css">
+  <link rel="stylesheet" href="./css/markers.css">
+  <link rel="stylesheet" href="./css/promotion-dialog.css">
+</head>
+<body>
+  <header>
+    <h1>♞ Chess Opening Coach</h1>
+    <nav>
+      <button type="button" id="tab-play" aria-pressed="true">Board</button>
+      <button type="button" id="tab-learn" aria-pressed="false">Learn</button>
+    </nav>
+  </header>
+
+  <p id="loading">Loading openings…</p>
+
+  <main id="app" hidden>
+    <section id="view-play" class="view">
+      <div class="board-column">
+        <div id="play-board" class="board"></div>
+        <div class="controls">
+          <button type="button" id="back">◀ Undo</button>
+          <button type="button" id="forward">Redo ▶</button>
+          <button type="button" id="flip">Flip</button>
+          <button type="button" id="reset">Reset</button>
+        </div>
+        <div id="move-list" class="moves" aria-label="Moves"></div>
+      </div>
+
+      <div class="info-column">
+        <div class="card" aria-live="polite">
+          <span id="opening-eco" class="eco"></span>
+          <h2 id="opening-name"></h2>
+          <p id="opening-note" class="muted"></p>
+          <button type="button" id="learn-this">Learn this opening</button>
+        </div>
+
+        <div class="card">
+          <h3 id="replies-title"></h3>
+          <div class="row">
+            <label>Player level <select id="level"></select></label>
+            <button type="button" id="account"></button>
+          </div>
+          <p id="replies-status" class="muted"></p>
+          <ul id="replies-list" class="choices"></ul>
+        </div>
+
+        <div class="card" id="alternatives">
+          <h3 id="alternatives-title"></h3>
+          <ul id="alternatives-list" class="choices"></ul>
+        </div>
+
+        <details class="card">
+          <summary>Load a finished game</summary>
+          <form id="import-form" class="row">
+            <select id="site" aria-label="Site">
+              <option value="lichess">Lichess</option>
+              <option value="chesscom">Chess.com</option>
+            </select>
+            <input id="username" aria-label="Username" placeholder="Username" autocomplete="off" autocapitalize="none" spellcheck="false">
+            <button type="submit">Find games</button>
+          </form>
+          <label for="pgn">Or paste a game record (PGN)</label>
+          <textarea id="pgn" rows="4" placeholder="1. e4 c5 2. Nf3 d6"></textarea>
+          <button type="button" id="pgn-load">Load PGN</button>
+          <p id="import-status" class="muted" role="status"></p>
+          <ul id="game-list" class="choices"></ul>
+        </details>
+      </div>
+    </section>
+
+    <section id="view-learn" class="view" hidden>
+      <div class="board-column">
+        <div id="learn-board" class="board"></div>
+        <div id="lesson" class="card" hidden>
+          <span id="lesson-eco" class="eco"></span>
+          <h2 id="lesson-name"></h2>
+          <p id="lesson-moves" class="muted"></p>
+          <div class="row">
+            <button type="button" id="mode-study">Study</button>
+            <button type="button" id="mode-practise">Practise</button>
+            <label>You play
+              <select id="lesson-side"><option value="w">White</option><option value="b">Black</option></select>
+            </label>
+          </div>
+          <div class="row" id="study-controls">
+            <button type="button" id="lesson-back">◀ Back</button>
+            <button type="button" id="lesson-next">Next ▶</button>
+          </div>
+          <p id="lesson-feedback" role="status"></p>
+          <p id="lesson-progress" class="muted"></p>
+          <button type="button" id="lesson-analyse">Open on the analysis board</button>
+        </div>
+      </div>
+
+      <div class="info-column">
+        <div class="card" id="due" hidden>
+          <h3>Ready to practise</h3>
+          <ul id="due-list" class="choices"></ul>
+        </div>
+        <div class="card">
+          <h3><label for="search">Find an opening</label></h3>
+          <input id="search" type="search" placeholder="e.g. Sicilian Najdorf" autocomplete="off">
+          <p id="search-status" class="muted" role="status"></p>
+          <ul id="search-list" class="choices"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p><strong>Play fair:</strong> do not use this during an online game against someone else. Lichess and Chess.com forbid it and can ban your account.</p>
+    <p>Opening names: <a href="https://github.com/lichess-org/chess-openings">lichess-org/chess-openings</a> (CC0). Statistics: <a href="https://lichess.org">Lichess</a>. Board: <a href="https://github.com/shaack/cm-chessboard">cm-chessboard</a>; pieces by Colin M.L. Burnett (Wikimedia Commons, CC BY-SA 3.0).</p>
+  </footer>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

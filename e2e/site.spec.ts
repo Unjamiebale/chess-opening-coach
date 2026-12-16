@@ -1,0 +1,89 @@
+import { expect, test, type Page } from '@playwright/test'
+
+test.beforeEach(async ({ page }) => {
+  // Lichess is faked, so the tests do not depend on it.
+  await page.route('https://explorer.lichess.org/**', (route) =>
+    route.fulfill({ json: { moves: [{ san: 'Nf3', white: 500, draws: 200, black: 300 }] } }),
+  )
+})
+
+const tap = async (page: Page, board: string, from: string, to: string) => {
+  await page.locator(`#${board} [data-square="${from}"]`).last().click({ force: true })
+  await page.locator(`#${board} [data-square="${to}"]`).last().click({ force: true })
+}
+
+test('tapping pieces names the opening and offers counters', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
+  await page.goto('./')
+  await tap(page, 'play-board', 'e2', 'e4')
+  await expect(page.locator('#opening-name')).toHaveText("King's Pawn Game")
+  await tap(page, 'play-board', 'c7', 'c5')
+  await expect(page.locator('#opening-name')).toHaveText('Sicilian Defense')
+  await expect(page.locator('#replies-title')).toHaveText('How White can counter')
+  await expect(page.locator('#replies-list')).toContainText('played 100%')
+  await expect(page.locator('#alternatives-list')).toContainText('French Defense')
+  await page.locator('#back').click()
+  await expect(page.locator('#opening-name')).toHaveText("King's Pawn Game")
+  await page.screenshot({ path: 'test-results/board.png', fullPage: true })
+  expect(errors).toEqual([])
+})
+
+test('loads a pasted game and a Lichess game', async ({ page }) => {
+  await page.route('https://lichess.org/api/games/**', (route) =>
+    route.fulfill({ body: JSON.stringify({ pgn: '[White "Ann"]\n[Black "Bob"]\n[Result "1-0"]\n\n1. d4 d5 2. c4 1-0' }) + '\n' }),
+  )
+  await page.goto('./')
+  await page.getByText('Load a finished game').click()
+  await page.locator('#pgn').fill('1. e4 e5 2. Nf3 Nc6 3. Bb5')
+  await page.locator('#pgn-load').click()
+  await expect(page.locator('#opening-name')).toHaveText('Ruy Lopez')
+  await page.locator('#username').fill('ann')
+  await page.getByRole('button', { name: 'Find games' }).click()
+  await page.locator('#game-list button').click()
+  await expect(page.locator('#opening-name')).toHaveText("Queen's Gambit")
+})
+
+test('practises an opening and remembers it', async ({ page }) => {
+  await page.goto('./')
+  await page.locator('#tab-learn').click()
+  await page.locator('#search').fill('Sicilian Defense')
+  await page.locator('#search-list button').first().click()
+  await page.locator('#mode-practise').click()
+  await expect(page.locator('#lesson-progress')).toHaveText('1 of 2 moves')
+  await tap(page, 'learn-board', 'e7', 'e5')
+  await expect(page.locator('#lesson-feedback')).toContainText('not the move')
+  await tap(page, 'learn-board', 'c7', 'c5')
+  await expect(page.locator('#lesson-feedback')).toContainText('Line complete')
+  await expect(page.locator('#due-list')).toContainText('Sicilian Defense')
+})
+
+test('signs in with Lichess using PKCE', async ({ page }) => {
+  let asked: URL | undefined
+  let body = ''
+  await page.route('https://lichess.org/oauth**', (route) => {
+    asked = new URL(route.request().url())
+    const back = `${asked.searchParams.get('redirect_uri')}?code=abc&state=${asked.searchParams.get('state')}`
+    return route.fulfill({ contentType: 'text/html', body: `<meta http-equiv="refresh" content="0;url=${back}">` })
+  })
+  await page.route('https://lichess.org/api/token', (route) => {
+    body = route.request().postData() ?? ''
+    return route.fulfill({ json: { access_token: 'test-only-value' } })
+  })
+  await page.goto('./')
+  await page.locator('#account').click()
+  await expect(page.locator('#account')).toHaveText('Sign out of Lichess')
+  expect(asked?.searchParams.get('code_challenge_method')).toBe('S256')
+  expect(asked?.searchParams.has('scope')).toBe(false)
+  expect(body).toContain('code_verifier=')
+  expect(page.url()).not.toContain('code=')
+})
+
+test('fits a phone screen', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.goto('./')
+  await expect(page.locator('#app')).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+  await page.screenshot({ path: 'test-results/phone.png' })
+})
