@@ -12,6 +12,36 @@ const tap = async (page: Page, board: string, from: string, to: string) => {
   await page.locator(`#${board} [data-square="${to}"]`).last().click({ force: true })
 }
 
+/** The piece drawn on a square, once any animation has finished. */
+const pieceOn = (page: Page, board: string, square: string) =>
+  page.locator(`#${board} g[data-piece][data-square="${square}"]`)
+
+test('a rejected move goes back', async ({ page }) => {
+  await page.goto('./')
+  await page.locator('#tab-puzzles').click()
+  await page.locator('#starter-list button', { hasText: 'Italian Game' }).click()
+  await page.locator('#puzzle-start').click()
+  await tap(page, 'puzzle-board', 'a2', 'a3')
+  await expect(page.locator('#puzzle-feedback')).toContainText('not it')
+  await page.waitForTimeout(1000)
+  await expect(pieceOn(page, 'puzzle-board', 'a3')).toHaveCount(0)
+  await expect(pieceOn(page, 'puzzle-board', 'a2')).toHaveCount(1)
+  await tap(page, 'puzzle-board', 'e2', 'e4')
+  await page.waitForTimeout(1000)
+  await expect(pieceOn(page, 'puzzle-board', 'e4')).toHaveCount(1)
+  await expect(pieceOn(page, 'puzzle-board', 'e2')).toHaveCount(0)
+})
+
+test('castling and capturing are drawn correctly', async ({ page }) => {
+  await page.goto('./')
+  for (const [from, to] of [['e2', 'e4'], ['d7', 'd5'], ['e4', 'd5'], ['g8', 'f6'], ['g1', 'f3'], ['f6', 'd5'], ['f1', 'c4'], ['b8', 'c6'], ['e1', 'g1']]) {
+    await tap(page, 'play-board', from, to)
+    await page.waitForTimeout(500)
+  }
+  for (const square of ['g1', 'f1', 'c4', 'd5']) await expect(pieceOn(page, 'play-board', square)).toHaveCount(1)
+  for (const square of ['e1', 'h1', 'e4']) await expect(pieceOn(page, 'play-board', square)).toHaveCount(0)
+})
+
 test('tapping pieces names the opening and offers counters', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
@@ -112,6 +142,10 @@ test('runs puzzles on a chosen opening', async ({ page }) => {
   await expect(page.locator('#puzzle-feedback')).toContainText('Correct')
   await page.locator('#puzzle-next').click()
   await expect(page.locator('#puzzle-moves')).toContainText('1. e4 e5')
+  await page.waitForTimeout(2500)
+  await expect(pieceOn(page, 'puzzle-board', 'a3')).toHaveCount(0)
+  await expect(pieceOn(page, 'puzzle-board', 'e4')).toHaveCount(1)
+  await expect(pieceOn(page, 'puzzle-board', 'e5')).toHaveCount(1)
   await page.screenshot({ path: 'test-results/puzzles.png', fullPage: true })
 })
 
