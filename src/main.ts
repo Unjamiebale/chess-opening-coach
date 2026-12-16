@@ -3,12 +3,13 @@ import { Book } from './openings/book'
 import { $ } from './ui/dom'
 import { setUpLearn } from './ui/learn'
 import { setUpPlay } from './ui/play'
+import { setUpPuzzles } from './ui/puzzles'
 import './style.css'
 
-type View = 'play' | 'learn'
+type View = 'play' | 'learn' | 'puzzles'
 
 function select(view: View): void {
-  for (const name of ['play', 'learn'] as const) {
+  for (const name of ['play', 'learn', 'puzzles'] as const) {
     $(`view-${name}`).hidden = name !== view
     $(`tab-${name}`).ariaPressed = String(name === view)
   }
@@ -21,10 +22,18 @@ async function start(): Promise<void> {
   if (!response.ok) throw new Error(String(response.status))
   const book = new Book(await response.json())
 
-  const learn = setUpLearn(book, (moves, ply) => {
-    select('play')
-    play.load(moves, ply)
-  })
+  const puzzles = setUpPuzzles(book)
+  const learn = setUpLearn(
+    book,
+    (moves, ply) => {
+      select('play')
+      play.load(moves, ply)
+    },
+    (name, side) => {
+      select('puzzles')
+      puzzles.practise(name, side)
+    },
+  )
   const play = setUpPlay(book, (opening) => {
     select('learn')
     learn.open(opening)
@@ -35,6 +44,7 @@ async function start(): Promise<void> {
     learn.refresh()
     select('learn')
   }
+  $('tab-puzzles').onclick = () => select('puzzles')
   $('loading').hidden = true
   $('app').hidden = false
   if (signInProblem) $('import-status').textContent = signInProblem

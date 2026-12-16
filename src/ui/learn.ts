@@ -6,7 +6,11 @@ import { Board } from './board'
 import { describe, numbered } from './describe'
 import { $, h } from './dom'
 
-export function setUpLearn(book: Book, analyse: (moves: string[], ply: number) => void) {
+export function setUpLearn(
+  book: Book,
+  analyse: (moves: string[], ply: number) => void,
+  practisePuzzles: (name: string, side: 'w' | 'b') => void,
+) {
   let opening: Opening | undefined
   let side: 'w' | 'b' = 'w'
   let mode: 'study' | 'practise' = 'study'
@@ -154,6 +158,7 @@ export function setUpLearn(book: Book, analyse: (moves: string[], ply: number) =
   }
   $('lesson-back').onclick = () => step(-1)
   $('lesson-next').onclick = () => step(1)
+  $('lesson-puzzles').onclick = () => opening && practisePuzzles(opening.name, side)
   $('lesson-analyse').onclick = () => opening && analyse(opening.moves, opening.moves.length)
 
   search()

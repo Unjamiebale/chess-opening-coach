@@ -1,6 +1,6 @@
 # Chess Opening Coach
 
-A free website that names the opening in a chess game, shows other openings you could play and how your opponent can counter, and lets you practise any opening.
+A free website that names the opening in a chess game, shows other openings you could play and how your opponent can counter, and lets you practise any opening, with puzzles on the ones you choose.
 
 **Site:** https://unjamiebale.github.io/chess-opening-coach/
 

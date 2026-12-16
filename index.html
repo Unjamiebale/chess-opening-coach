@@ -17,6 +17,7 @@
     <nav>
       <button type="button" id="tab-play" aria-pressed="true">Board</button>
       <button type="button" id="tab-learn" aria-pressed="false">Learn</button>
+      <button type="button" id="tab-puzzles" aria-pressed="false">Puzzles</button>
     </nav>
   </header>
 
@@ -98,6 +99,7 @@
           </div>
           <p id="lesson-feedback" role="status"></p>
           <p id="lesson-progress" class="muted"></p>
+          <button type="button" id="lesson-puzzles">Puzzles on this opening</button>
           <button type="button" id="lesson-analyse">Open on the analysis board</button>
         </div>
       </div>
@@ -116,6 +118,37 @@
           <input id="search" type="search" placeholder="e.g. Sicilian Najdorf" autocomplete="off">
           <p id="search-status" class="muted" role="status"></p>
           <ul id="search-list" class="choices"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-puzzles" class="view" hidden>
+      <div class="board-column">
+        <div id="puzzle-board" class="board"></div>
+        <div id="puzzle" class="card" hidden>
+          <h2 id="puzzle-title"></h2>
+          <p id="puzzle-moves" class="muted"></p>
+          <p id="puzzle-feedback" role="status"></p>
+          <div class="row">
+            <button type="button" id="puzzle-hint">Hint</button>
+            <button type="button" id="puzzle-next">Next puzzle ▶</button>
+            <span id="puzzle-count" class="muted"></span>
+          </div>
+        </div>
+      </div>
+      <div class="info-column">
+        <div class="card">
+          <h3>Your puzzle openings</h3>
+          <ul id="chosen-list" class="choices"></ul>
+          <p></p>
+          <button type="button" id="puzzle-start">Start puzzles</button>
+        </div>
+        <div class="card">
+          <h3><label for="puzzle-search">Add an opening</label></h3>
+          <input id="puzzle-search" type="search" placeholder="e.g. London System" autocomplete="off">
+          <ul id="puzzle-results" class="choices"></ul>
+          <h3>Good ones to start with</h3>
+          <ul id="starter-list" class="choices"></ul>
         </div>
       </div>
     </section>

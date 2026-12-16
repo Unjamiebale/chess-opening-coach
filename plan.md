@@ -10,6 +10,8 @@ A free website on GitHub Pages that names the opening in a game, shows other ope
 4. **Counters:** for the other side, list the best replies, with how often each is played and how it scores.
 5. **Learn:** search any opening, step through it, then drill it from either colour. Missed lines come back sooner. Progress is saved in the browser.
 
+6. **Puzzles:** choose openings (or a starter pick) and solve "find the move" puzzles from them and their variations, with hints. Missed puzzles come back.
+
 **Players:** all levels, on phones and computers. A level selector sets the rating range for statistics, and includes a masters option. Explanations use plain language.
 
 "Any opening" means every opening and variation in the Lichess opening dataset. A hand-picked list of fun mates, gambits and traps (Scholar's, Légal's, both ICBMs and more) sits above the search.

@@ -41,7 +41,8 @@ button[aria-pressed='true'] { background: var(--accent); color: var(--bg); }
 .choices small { grid-column: 2; }
 .choices .best button { border: 2px solid var(--accent); }
 .choices .empty { color: var(--muted); }
-textarea, #search { width: 100%; }
+textarea, #search, #puzzle-search { width: 100%; }
+.chosen { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 0.5rem; align-items: center; }
 summary { cursor: pointer; font-weight: 600; }
 details form { margin-top: 0.75rem; }
 footer { font-size: 0.85rem; color: var(--muted); }
