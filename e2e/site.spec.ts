@@ -87,3 +87,12 @@ test('fits a phone screen', async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
   await page.screenshot({ path: 'test-results/phone.png' })
 })
+
+test('teaches a fun trap and spots it on the board', async ({ page }) => {
+  await page.goto('./')
+  await page.locator('#tab-learn').click()
+  await page.getByRole('button', { name: /Scholar's Mate/ }).click()
+  await expect(page.locator('#lesson-note')).toContainText('f7')
+  await page.locator('#lesson-analyse').click()
+  await expect(page.locator('#opening-note')).toContainText("Scholar's Mate")
+})

@@ -1,5 +1,6 @@
 import { Chess } from 'chess.js'
 import type { Book, Opening } from '../openings/book'
+import { FUN_LINES, type FunLine } from '../openings/fun'
 import { loadProgress, record } from '../trainer/schedule'
 import { Board } from './board'
 import { describe, numbered } from './describe'
@@ -87,16 +88,18 @@ export function setUpLearn(book: Book, analyse: (moves: string[], ply: number) =
     }
   }
 
-  function open(chosen: Opening, chosenSide?: 'w' | 'b'): void {
+  function open(chosen: Opening | FunLine, chosenSide?: 'w' | 'b'): void {
     opening = chosen
     // By default you play whoever makes the last, defining move.
-    side = chosenSide ?? (chosen.moves.length % 2 ? 'w' : 'b')
+    side = chosenSide ?? ('side' in chosen ? chosen.side : chosen.moves.length % 2 ? 'w' : 'b')
+    $('lesson-note').textContent = 'note' in chosen ? chosen.note : ''
     $<HTMLSelectElement>('lesson-side').value = side
     $('lesson').hidden = false
     $('lesson-eco').textContent = chosen.eco
     $('lesson-name').textContent = chosen.name
     $('lesson-moves').textContent = numbered(chosen.moves)
     start('study')
+    $('lesson').scrollIntoView({ block: 'nearest' })
   }
 
   function step(by: number): void {
@@ -117,7 +120,7 @@ export function setUpLearn(book: Book, analyse: (moves: string[], ply: number) =
       .filter((p) => p.due <= Date.now())
       .sort((a, b) => a.box - b.box || a.due - b.due)
     const items = due.flatMap((p) => {
-      const o = book.openings.find((x) => x.name === p.name)
+      const o = FUN_LINES.find((x) => x.name === p.name) ?? book.openings.find((x) => x.name === p.name)
       return o ? [item(o, `as ${p.side === 'w' ? 'White' : 'Black'}`, p.side)] : []
     })
     $('due').hidden = !items.length
@@ -134,6 +137,13 @@ export function setUpLearn(book: Book, analyse: (moves: string[], ply: number) =
         : `${results.length} found.`
     $('search-list').replaceChildren(...results.map((o) => item(o, numbered(o.moves))))
   }
+
+  $('fun-list').replaceChildren(
+    ...[...new Set(FUN_LINES.map((f) => f.group))].flatMap((group) => [
+      h('li', { className: 'empty' }, group),
+      ...FUN_LINES.filter((f) => f.group === group).map((f) => item(f, numbered(f.moves))),
+    ]),
+  )
 
   $('search').oninput = search
   $('mode-study').onclick = () => start('study')

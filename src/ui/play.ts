@@ -3,6 +3,7 @@ import { getToken, signIn, signOut } from '../explorer/auth'
 import { ExplorerError, fetchStats, LEVELS, rankMoves, type LevelId, type RankedMove } from '../explorer/explorer'
 import { chessComGames, lichessGames, parsePgn, type ImportedGame } from '../import/games'
 import type { Book, Continuation, Opening } from '../openings/book'
+import { completedFunLine } from '../openings/fun'
 import { Board } from './board'
 import { numbered } from './describe'
 import { $, h } from './dom'
@@ -88,7 +89,10 @@ export function setUpPlay(book: Book, learn: (opening: Opening) => void) {
 
     $('opening-eco').textContent = opening?.eco ?? ''
     $('opening-name').textContent = opening?.name ?? (cursor ? 'No named opening' : 'Starting position')
-    $('opening-note').textContent = game.isGameOver()
+    const trick = completedFunLine(played)
+    $('opening-note').textContent = trick
+      ? `That is ${trick.name}!`
+      : game.isGameOver()
       ? 'The game is over.'
       : knownTo < cursor
         ? `The game left the known openings at move ${moveLabel(knownTo, played[knownTo])}.`

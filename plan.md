@@ -12,7 +12,7 @@ A free website on GitHub Pages that names the opening in a game, shows other ope
 
 **Players:** all levels, on phones and computers. A level selector sets the rating range for statistics, and includes a masters option. Explanations use plain language.
 
-"Any opening" means every opening and variation in the Lichess opening dataset.
+"Any opening" means every opening and variation in the Lichess opening dataset. A hand-picked list of fun mates, gambits and traps (Scholar's, Légal's, both ICBMs and more) sits above the search.
 
 ## Constraints
 
