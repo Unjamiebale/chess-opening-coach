@@ -50,6 +50,18 @@ async function start(): Promise<void> {
   if (signInProblem) $('import-status').textContent = signInProblem
 }
 
+function watchConnection(): void {
+  const update = () => ($('offline-banner').hidden = navigator.onLine)
+  addEventListener('online', update)
+  addEventListener('offline', update)
+  update()
+}
+
+watchConnection()
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {})
+}
+
 start().catch(() => {
   $('loading').textContent = 'The openings could not be loaded. Please reload the page.'
 })

@@ -65,6 +65,7 @@ export async function fetchStats(fen: string, level: LevelId): Promise<MoveStats
   const cached = cache.get(url)
   if (cached) return cached
 
+  if (navigator.onLine === false) throw new ExplorerError('offline', 'You are offline, so there are no statistics.')
   const token = getToken()
   let response: Response
   try {

@@ -2,10 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://lichess.org https://explorer.lichess.org https://api.chess.com; base-uri 'none'">
   <meta name="description" content="Name chess openings, find counters and practise any line.">
   <title>Chess Opening Coach</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Openings">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#35682d">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♞</text></svg>">
   <link rel="stylesheet" href="./css/chessboard.css">
   <link rel="stylesheet" href="./css/markers.css">
@@ -21,6 +28,7 @@
     </nav>
   </header>
 
+  <p id="offline-banner" role="status" hidden>You are offline. Everything works except Lichess statistics, sign-in and game import.</p>
   <p id="loading">Loading openings…</p>
 
   <main id="app" hidden>
@@ -103,6 +111,8 @@
           <button type="button" id="lesson-analyse">Open on the analysis board</button>
         </div>
       </div>
+
+      <article id="theory" class="card theory" hidden aria-label="Opening theory"></article>
 
       <div class="info-column">
         <div class="card" id="due" hidden>

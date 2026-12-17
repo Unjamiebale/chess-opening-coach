@@ -178,7 +178,13 @@ export function setUpPlay(book: Book, learn: (opening: Opening) => void) {
     const signedIn = !!getToken()
     $('account').textContent = signedIn ? 'Sign out of Lichess' : 'Sign in with Lichess'
     $('account').onclick = async () => {
-      if (!signedIn) return signIn()
+      if (!signedIn) {
+        if (!navigator.onLine) {
+          $('replies-status').textContent = 'You are offline. Signing in needs the internet.'
+          return
+        }
+        return signIn()
+      }
       await signOut()
       renderAccount()
       render()

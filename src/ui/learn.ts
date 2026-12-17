@@ -1,10 +1,12 @@
 import { Chess } from 'chess.js'
 import type { Book, Opening } from '../openings/book'
 import { FUN_LINES, type FunLine } from '../openings/fun'
+import { lessonLine, noteFor, theoryFor } from '../theory'
 import { loadProgress, record } from '../trainer/schedule'
 import { Board } from './board'
 import { describe, numbered } from './describe'
 import { $, h } from './dom'
+import { renderTheory } from './theory'
 
 export function setUpLearn(
   book: Book,
@@ -95,7 +97,8 @@ export function setUpLearn(
   function open(chosen: Opening | FunLine, chosenSide?: 'w' | 'b'): void {
     opening = chosen
     // By default you play whoever makes the last, defining move.
-    side = chosenSide ?? ('side' in chosen ? chosen.side : chosen.moves.length % 2 ? 'w' : 'b')
+    // Otherwise you play the side that chooses this opening.
+    side = chosenSide ?? ('side' in chosen ? chosen.side : (theoryFor(chosen.name)?.side ?? (chosen.moves.length % 2 ? 'w' : 'b')))
     $('lesson-note').textContent = 'note' in chosen ? chosen.note : ''
     $<HTMLSelectElement>('lesson-side').value = side
     $('lesson').hidden = false
@@ -103,6 +106,7 @@ export function setUpLearn(
     $('lesson-name').textContent = chosen.name
     $('lesson-moves').textContent = numbered(chosen.moves)
     start('study')
+    renderTheory(book, chosen, preview, (o) => open(o))
     $('lesson').scrollIntoView({ block: 'nearest' })
   }
 
@@ -111,7 +115,25 @@ export function setUpLearn(
     ply = Math.max(0, Math.min(ply + by, opening.moves.length))
     show()
     const last = gameAt(ply).history({ verbose: true }).at(-1)
-    say(last ? describe(last) : 'Press Next to see each move.')
+    say(last ? `${describe(last)} Why: ${noteFor(opening.moves, ply - 1, theoryFor(opening.name)).text}` : 'Press Next to see each move.')
+  }
+
+  /** Shows a position from the theory page on the lesson board. */
+  function preview(moves: string[], text: string): void {
+    if (!opening) return
+    clearTimeout(timer)
+    mode = 'study'
+    $('study-controls').hidden = false
+    $('mode-study').ariaPressed = 'true'
+    $('mode-practise').ariaPressed = 'false'
+    const game = new Chess()
+    for (const san of moves) game.move(san)
+    const inLine = moves.length <= opening.moves.length
+    if (inLine) ply = moves.length
+    board.show(game.fen(), game.history({ verbose: true }).at(-1))
+    $('lesson-progress').textContent = inLine ? `${ply} of ${opening.moves.length} moves` : 'A typical continuation'
+    say(text)
+    $('learn-board').scrollIntoView({ block: 'nearest', behavior: 'smooth' })
   }
 
   function item(o: Opening, note: string, chosenSide?: 'w' | 'b'): HTMLLIElement {

@@ -10,7 +10,9 @@ A free website on GitHub Pages that names the opening in a game, shows other ope
 4. **Counters:** for the other side, list the best replies, with how often each is played and how it scores.
 5. **Learn:** search any opening, step through it, then drill it from either colour. Missed lines come back sooner. Progress is saved in the browser.
 
-6. **Puzzles:** choose openings (or a starter pick) and solve puzzles from them and their variations, with hints. Types: find the move, name the opening, name the counter (the name of the opponent's reply to your opening), or mixed. Missed puzzles come back.
+6. **Theory pages:** each lesson shows a full page: what the opening is, why every move is played, both sides' plans, when to play it, what to play it against and why, and what to watch out for. About 46 families are written by hand (the 5 starters and the fun lines in more depth); other moves get automatic notes, marked as such.
+7. **Works offline:** can be added to an iPhone home screen and used without internet. Statistics, sign-in and game import need a connection.
+8. **Puzzles:** choose openings (or a starter pick) and solve puzzles from them and their variations, with hints. Types: find the move, name the opening, name the counter (the name of the opponent's reply to your opening), or mixed. Missed puzzles come back.
 
 **Players:** all levels, on phones and computers. A level selector sets the rating range for statistics, and includes a masters option. Explanations use plain language.
 

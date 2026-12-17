@@ -45,6 +45,7 @@ const readable = (pgns: string[]): ImportedGame[] =>
   })
 
 async function get(url: string, site: string, headers: Record<string, string> = {}): Promise<Response> {
+  if (navigator.onLine === false) throw new Error(`You are offline. Loading games from ${site} needs the internet.`)
   let response: Response
   try {
     response = await fetch(url, { headers })
