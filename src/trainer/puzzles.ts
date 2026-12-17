@@ -74,16 +74,48 @@ function shuffle<T>(items: T[], random: Random): T[] {
 
 const family = (name: string) => name.split(':')[0]
 
+/** Up to `count` random items, without shuffling the whole list. */
+function sample<T>(items: T[], count: number, random: Random): T[] {
+  if (items.length <= count) return shuffle(items, random)
+  const picked = new Set<number>()
+  while (picked.size < count) picked.add(Math.floor(random() * items.length))
+  return [...picked].map((i) => items[i])
+}
+
+interface Groups {
+  names: string[]
+  byFamily: Map<string, string[]>
+  byFirstMove: Map<string | undefined, string[]>
+}
+const groupsCache = new WeakMap<Book, Groups>()
+
+function groups(book: Book): Groups {
+  let found = groupsCache.get(book)
+  if (!found) {
+    found = { names: [], byFamily: new Map(), byFirstMove: new Map() }
+    for (const o of book.openings) {
+      found.names.push(o.name)
+      const f = found.byFamily.get(family(o.name)) ?? []
+      f.push(o.name)
+      found.byFamily.set(family(o.name), f)
+      const m = found.byFirstMove.get(o.moves[0]) ?? []
+      m.push(o.name)
+      found.byFirstMove.set(o.moves[0], m)
+    }
+    groupsCache.set(book, found)
+  }
+  return found
+}
+
 /** The right name and three wrong ones: close relatives first, so it is a real test. */
 function optionsFor(answer: string, preferred: string[], book: Book, firstMove: string | undefined, random: Random): string[] {
-  const all = book.openings
-  const relatives = all.filter((o) => family(o.name) === family(answer)).map((o) => o.name)
-  const sameStart = all.filter((o) => o.moves[0] === firstMove && family(o.name) !== family(answer)).map((o) => o.name)
+  const { names, byFamily, byFirstMove } = groups(book)
+  const sameStart = (byFirstMove.get(firstMove) ?? []).filter((name) => family(name) !== family(answer))
   const pool = [
     ...shuffle(preferred, random),
-    ...shuffle(relatives, random).slice(0, 1),
-    ...shuffle(sameStart, random).slice(0, 10),
-    ...shuffle(all.map((o) => o.name), random).slice(0, 10),
+    ...sample(byFamily.get(family(answer)) ?? [], 1, random),
+    ...sample(sameStart, 10, random),
+    ...sample(names, 10, random),
   ]
   const wrong = [...new Set(pool)].filter((name) => name !== answer).slice(0, 3)
   return shuffle([answer, ...wrong], random)
