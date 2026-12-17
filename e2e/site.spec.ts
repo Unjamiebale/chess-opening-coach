@@ -215,7 +215,8 @@ test('shows a full theory page with move notes', async ({ page }) => {
   await expect(page.locator('#lesson-name')).toHaveText('Caro-Kann Defense: Advance Variation')
   await expect(page.locator('#lesson-side')).toHaveValue('b')
   await page.setViewportSize({ width: 320, height: 568 })
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+  // The board resizes a moment after the screen does.
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
   await page.screenshot({ path: 'test-results/theory-phone.png', fullPage: true })
 })
 
