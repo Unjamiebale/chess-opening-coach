@@ -157,3 +157,39 @@ test('starts puzzles from a lesson', async ({ page }) => {
   await expect(page.locator('#puzzle-title')).toHaveText("White to move: Scholar's Mate")
   await expect(page.locator('#chosen-list')).toContainText("Scholar's Mate")
 })
+
+const answerUntilRight = async (page: Page) => {
+  for (const button of await page.locator('#puzzle-options button').all()) {
+    if (await button.isDisabled()) continue
+    await button.click()
+    if ((await page.locator('#puzzle-feedback').textContent())?.startsWith('Correct')) return
+  }
+}
+
+test('name the opening puzzles', async ({ page }) => {
+  await page.goto('./')
+  await page.locator('#tab-puzzles').click()
+  await page.locator('#starter-list button', { hasText: 'Italian Game' }).click()
+  await page.locator('#puzzle-mode').selectOption('name')
+  await page.locator('#puzzle-start').click()
+  await expect(page.locator('#puzzle-title')).toHaveText('Name the opening')
+  await expect(page.locator('#puzzle-options button')).toHaveCount(4)
+  await page.locator('#puzzle-hint').click()
+  await expect(page.locator('#puzzle-options button:disabled')).toHaveCount(2)
+  await answerUntilRight(page)
+  await expect(page.locator('#puzzle-feedback')).toContainText('Correct')
+  await expect(page.locator('#puzzle-next')).toBeVisible()
+})
+
+test('name the counter puzzles', async ({ page }) => {
+  await page.goto('./')
+  await page.locator('#tab-puzzles').click()
+  await page.locator('#starter-list button', { hasText: 'Sicilian Defense' }).click()
+  await page.locator('#puzzle-mode').selectOption('counter')
+  await page.locator('#puzzle-start').click()
+  await expect(page.locator('#puzzle-title')).toHaveText('Name the counter to the Sicilian Defense')
+  await expect(page.locator('#puzzle-feedback')).toContainText('White counters with 2.')
+  await answerUntilRight(page)
+  await expect(page.locator('#puzzle-feedback')).toContainText("Correct! White's counter is the")
+  await page.screenshot({ path: 'test-results/counter.png', fullPage: true })
+})

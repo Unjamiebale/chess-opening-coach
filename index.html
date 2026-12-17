@@ -129,6 +129,7 @@
           <h2 id="puzzle-title"></h2>
           <p id="puzzle-moves" class="muted"></p>
           <p id="puzzle-feedback" role="status"></p>
+          <ul id="puzzle-options" class="choices options"></ul>
           <div class="row">
             <button type="button" id="puzzle-hint">Hint</button>
             <button type="button" id="puzzle-next">Next puzzle ▶</button>
@@ -141,6 +142,16 @@
           <h3>Your puzzle openings</h3>
           <ul id="chosen-list" class="choices"></ul>
           <p></p>
+          <div class="row">
+            <label>Puzzle type
+              <select id="puzzle-mode">
+                <option value="move">Find the move</option>
+                <option value="name">Name the opening</option>
+                <option value="counter">Name the counter</option>
+                <option value="mixed">Mixed</option>
+              </select>
+            </label>
+          </div>
           <button type="button" id="puzzle-start">Start puzzles</button>
         </div>
         <div class="card">
