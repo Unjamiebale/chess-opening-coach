@@ -1,7 +1,8 @@
 import { Chess } from 'chess.js'
 import type { Book, Opening } from '../openings/book'
 import { FUN_LINES, type FunLine } from '../openings/fun'
-import { lessonLine, noteFor, theoryFor } from '../theory'
+import { lessonLine, noteFor, plain, theoryFor, type Theory } from '../theory'
+import { THEORY } from '../theory/entries'
 import { loadProgress, record } from '../trainer/schedule'
 import { Board } from './board'
 import { describe, numbered } from './describe'
@@ -163,6 +164,39 @@ export function setUpLearn(
         : `${results.length} found.`
     $('search-list').replaceChildren(...results.map((o) => item(o, numbered(o.moves))))
   }
+
+  /** The dataset opening a theory page starts from: the one furthest along its main line. */
+  function startOf(theory: Theory): Opening | undefined {
+    const names = new Set(theory.match.map(plain))
+    const line = theory.line.split(' ')
+    const named = book.openings.filter((o) => names.has(plain(o.name)))
+    const onLine = named.filter((o) => o.moves.every((san, i) => line[i] === san))
+    return onLine.sort((a, b) => b.moves.length - a.moves.length)[0]
+      ?? named.sort((a, b) => a.moves.length - b.moves.length)[0]
+  }
+
+  const GROUPS: [string, (t: Theory) => boolean][] = [
+    ['Play after 1.e4 (as White)', (t) => t.side === 'w' && t.line.startsWith('e4 ')],
+    ['Against 1.e4 (as Black)', (t) => t.side === 'b' && t.line.startsWith('e4 ')],
+    ['Play after 1.d4 (as White)', (t) => t.side === 'w' && t.line.startsWith('d4 ')],
+    ['Against 1.d4 (as Black)', (t) => t.side === 'b' && t.line.startsWith('d4 ')],
+    ['Other first moves', () => true],
+  ]
+  const shelved = new Set<Theory>()
+  $('library').replaceChildren(...GROUPS.map(([label, fits]) => {
+    const entries = THEORY.filter((t) => !shelved.has(t) && fits(t))
+      .flatMap((t) => {
+        shelved.add(t)
+        const o = startOf(t)
+        return o ? [{ t, o }] : []
+      })
+      .sort((a, b) => a.t.title.localeCompare(b.t.title))
+    return h('details', {},
+      h('summary', {}, `${label} (${entries.length})`),
+      h('ul', { className: 'choices' }, ...entries.map(({ t, o }) =>
+        h('li', {}, h('button', { type: 'button', onclick: () => open(o, t.side) },
+          h('strong', {}, o.eco), h('span', {}, t.title), h('small', {}, t.style))))))
+  }))
 
   $('fun-list').replaceChildren(
     ...[...new Set(FUN_LINES.map((f) => f.group))].flatMap((group) => [

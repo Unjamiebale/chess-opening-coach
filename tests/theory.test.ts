@@ -12,8 +12,9 @@ const names = new Set(book.openings.map((o) => plain(o.name)))
 const opening = (name: string) => book.openings.find((o) => plain(o.name) === plain(name))!
 
 describe('theory pages', () => {
-  it('cover about 40 families', () => {
-    expect(THEORY.length).toBeGreaterThanOrEqual(40)
+  it('cover about 60 families', () => {
+    expect(THEORY.length).toBeGreaterThanOrEqual(60)
+    expect(new Set(THEORY.map((t) => t.title)).size).toBe(THEORY.length)
   })
 
   it.each([...THEORY, ...FUN_THEORY])('$title: legal line, a note for every move, complete page', (theory) => {
@@ -44,6 +45,10 @@ describe('theory pages', () => {
     expect(theoryFor("Queen's Gambit")?.title).toBe('Queen’s Gambit')
     expect(theoryFor("King's Gambit Accepted")?.title).toBe('King’s Gambit')
     expect(theoryFor('London System')?.title).toBe('London System')
+    expect(theoryFor('Ruy Lopez: Berlin Defense, Rio Gambit Accepted')?.title).toBe('Berlin Defence')
+    expect(theoryFor("Queen's Gambit Declined: Albin Countergambit, Lasker Trap")?.title).toBe('Albin Countergambit')
+    expect(theoryFor('Scotch Game: Scotch Gambit')?.title).toBe('Italian Game: Scotch Gambit')
+    expect(theoryFor("Queen's Pawn Game: Colle System")?.title).toBe('Colle System')
     expect(theoryFor('Amar Opening')).toBeUndefined()
   })
 

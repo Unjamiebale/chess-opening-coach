@@ -246,3 +246,27 @@ test('can be added to a home screen', async ({ page, request }) => {
   for (const icon of manifest.icons) expect((await request.get(`./${icon.src}`)).ok()).toBe(true)
   expect((await request.get('./icons/apple-touch-icon.png')).ok()).toBe(true)
 })
+
+test('the opening library lists every theory page by group', async ({ page }) => {
+  await page.goto('./')
+  await page.locator('#tab-learn').click()
+  const groups = page.locator('#library summary')
+  await expect(groups).toHaveCount(5)
+  await expect(groups.first()).toContainText('1.e4')
+  await page.locator('#library summary', { hasText: 'Against 1.e4' }).click()
+  await page.locator('#library').getByRole('button', { name: /Berlin Defence/ }).click()
+  await expect(page.locator('#lesson-name')).toHaveText('Ruy Lopez: Berlin Defense')
+  await expect(page.locator('#lesson-side')).toHaveValue('b')
+  await expect(page.locator('#theory h2')).toHaveText('About the Berlin Defence')
+  await expect(page.locator('#theory')).toContainText('Berlin Wall')
+  // All 66 theory pages found an opening to start from.
+  expect(await page.locator('#library li').count()).toBeGreaterThanOrEqual(66)
+})
+
+test('new fun traps are listed and explained', async ({ page }) => {
+  await page.goto('./')
+  await page.locator('#tab-learn').click()
+  await page.locator('#fun-list').getByRole('button', { name: /Siberian Trap/ }).click()
+  await expect(page.locator('#lesson-side')).toHaveValue('b')
+  await expect(page.locator('#theory')).toContainText('removes the defender of h2')
+})

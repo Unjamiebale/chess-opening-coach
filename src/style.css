@@ -71,3 +71,5 @@ button.link { min-height: 0; padding: 0; border: 0; background: none; color: var
   #theory { grid-column: 1; grid-row: 2; }
 }
 #offline-banner { max-width: 1100px; margin: 0 auto; padding: 0.5rem 0.75rem; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+.library details + details { margin-top: 0.5rem; }
+.library .choices { margin-top: 0.4rem; }

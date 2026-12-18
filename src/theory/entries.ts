@@ -1,5 +1,6 @@
 // Hand-written opening theory. Each `why` lines up with the moves in `line`;
 // '' means "use the note already written for this move in another opening".
+import { MORE } from './more'
 
 export interface Against {
   /** An opening name from the dataset, so the page can link to it. */
@@ -1217,4 +1218,5 @@ export const THEORY: Theory[] = [
     ],
     watch: ['...Ne4 hits the bishop: know where it goes (f4 or h4).'],
   }),
+  ...MORE,
 ]

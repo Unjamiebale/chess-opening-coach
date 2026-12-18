@@ -10,13 +10,13 @@ A free website on GitHub Pages that names the opening in a game, shows other ope
 4. **Counters:** for the other side, list the best replies, with how often each is played and how it scores.
 5. **Learn:** search any opening, step through it, then drill it from either colour. Missed lines come back sooner. Progress is saved in the browser.
 
-6. **Theory pages:** each lesson shows a full page: what the opening is, why every move is played, both sides' plans, when to play it, what to play it against and why, and what to watch out for. About 46 families are written by hand (the 5 starters and the fun lines in more depth); other moves get automatic notes, marked as such.
+6. **Theory pages:** each lesson shows a full page: what the opening is, why every move is played, both sides' plans, when to play it, what to play it against and why, and what to watch out for. 66 families are written by hand (the 5 starters and the fun lines in more depth); other moves get automatic notes, marked as such. An opening library on the Learn page lists every hand-written family in groups: 1.e4 and 1.d4 for each colour, and other first moves.
 7. **Works offline:** can be added to an iPhone home screen and used without internet. Statistics, sign-in and game import need a connection.
 8. **Puzzles:** choose openings (or a starter pick) and solve puzzles from them and their variations, with hints. Types: find the move, name the opening, name the counter (the name of the opponent's reply to your opening), or mixed. Missed puzzles come back.
 
 **Players:** all levels, on phones and computers. A level selector sets the rating range for statistics, and includes a masters option. Explanations use plain language.
 
-"Any opening" means every opening and variation in the Lichess opening dataset. A hand-picked list of fun mates, gambits and traps (Scholar's, Légal's, both ICBMs and more) sits above the search.
+"Any opening" means every opening and variation in the Lichess opening dataset. A hand-picked list of fun mates, gambits and traps (Scholar's, Légal's, both ICBMs, the Siberian, Fishing Pole and Kieninger traps, and more; 20 in all) sits above the search.
 
 ## Constraints
 
@@ -90,6 +90,7 @@ Node.js is not installed in the sandbox. Install it with `sudo apt-get install n
 - No preference for name or look; keep the working name.
 
 - Sign in with Lichess: approved.
+- Learn page: an opening library of all theory pages, 20 more families (66 in all) and 7 more fun lines (20 in all).
 
 ## Open questions
 
