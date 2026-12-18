@@ -3,6 +3,24 @@ import { BORDER_TYPE, Chessboard, COLOR, INPUT_EVENT_TYPE } from 'cm-chessboard/
 import { MARKER_TYPE, Markers } from 'cm-chessboard/src/extensions/markers/Markers.js'
 import { PROMOTION_DIALOG_RESULT_TYPE, PromotionDialog } from 'cm-chessboard/src/extensions/promotion-dialog/PromotionDialog.js'
 
+// Checkmate colours, as on chess.com: the beaten king's square turns red and the winner's green,
+// each with a small badge (a crown for the winner, # for the loser).
+const MATE = {
+  lostSquare: { class: 'marker-mate-lost', slice: 'markerSquare' },
+  wonSquare: { class: 'marker-mate-won', slice: 'markerSquare' },
+  lostBadge: { class: 'marker-badge', slice: 'mateLost', position: 'above' },
+  wonBadge: { class: 'marker-badge', slice: 'mateWon', position: 'above' },
+}
+
+/** Where each king stands, if the side to move is checkmated: `lost` is the mated king. */
+export function mateSquares(fen: string): { lost: string; won: string } | undefined {
+  const game = new Chess(fen)
+  if (!game.isCheckmate()) return undefined
+  const loser = game.turn()
+  const king = (color: 'w' | 'b') => game.findPiece({ type: 'k', color })[0]!
+  return { lost: king(loser), won: king(loser === 'w' ? 'b' : 'w') }
+}
+
 /** A tap-or-drag board. The owner decides what each move does. */
 export class Board {
   private readonly board: any
@@ -51,9 +69,17 @@ export class Board {
     this.board.removeLegalMovesMarkers()
     this.board.removeMarkers(MARKER_TYPE.square)
     this.board.removeMarkers(MARKER_TYPE.framePrimary)
+    for (const type of Object.values(MATE)) this.board.removeMarkers(type)
     if (lastMove) {
       this.board.addMarker(MARKER_TYPE.square, lastMove.from)
       this.board.addMarker(MARKER_TYPE.square, lastMove.to)
+    }
+    const mate = mateSquares(fen)
+    if (mate) {
+      this.board.addMarker(MATE.lostSquare, mate.lost)
+      this.board.addMarker(MATE.wonSquare, mate.won)
+      this.board.addMarker(MATE.lostBadge, mate.lost)
+      this.board.addMarker(MATE.wonBadge, mate.won)
     }
     this.board.setPosition(fen, true)
   }

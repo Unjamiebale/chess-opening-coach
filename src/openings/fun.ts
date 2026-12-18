@@ -43,6 +43,8 @@ export const FUN_LINES: FunLine[] = [
     'Black’s 2...f6 is a weak way to defend e5. White sacrifices the knight and wins a rook with queen checks.'),
   line('Gambits and traps', 'ICBM Gambit (White): Tennison Gambit', 'w', 'e4 d5 Nf3 dxe4 Ng5 Nf6 d3 exd3 Bxd3 h6 Nxf7 Kxf7 Bg6+ Kxg6 Qxd8',
     'The knight and bishop are launched so the queen on d1 can take the queen on d8. Black escapes by not playing 5...h6.'),
+  line('Gambits and traps', 'ICBM Gambit (White): knight first', 'w', 'Nf3 d5 e4 dxe4 Ng5 Nf6 d3 exd3 Bxd3 h6 Nxf7 Kxf7 Bg6+ Kxg6 Qxd8',
+    'The same missile, starting with 1. Nf3 so Black plays ...d5 first. Black escapes by not playing 5...h6.'),
   line('Gambits and traps', "Black's ICBM: Budapest Gambit trap", 'b', 'd4 Nf6 c4 e5 dxe5 Ng4 Nf3 d6 exd6 Bxd6 h3 Nxf2 Kxf2 Bg3+ Kxg3 Qxd1',
     'A nickname: this works like the ICBM with colours swapped. White should not play 6. h3.'),
   line('Gambits and traps', 'Fried Liver Attack', 'w', 'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7 Kxf7 Qf3+ Ke6 Nc3',

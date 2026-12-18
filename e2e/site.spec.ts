@@ -270,6 +270,16 @@ test('the opening library lists every theory page by group', async ({ page }) =>
   expect(await page.locator('#library li').count()).toBeGreaterThanOrEqual(66)
 })
 
+test('colours the kings after checkmate', async ({ page }) => {
+  await page.goto('./')
+  // Fool's Mate: 1.f3 e5 2.g4 Qh4#
+  for (const [from, to] of [['f2', 'f3'], ['e7', 'e5'], ['g2', 'g4'], ['d8', 'h4']]) await tap(page, 'play-board', from, to)
+  await expect(page.locator('#play-board g[data-square="e1"] use.marker-mate-lost')).toHaveCount(1)
+  await expect(page.locator('#play-board g[data-square="e8"] use.marker-mate-won')).toHaveCount(1)
+  await expect(page.locator('#play-board use.marker-badge')).toHaveCount(2)
+  await page.screenshot({ path: 'test-results/checkmate.png' })
+})
+
 test('new fun traps are listed and explained', async ({ page }) => {
   await page.goto('./')
   await page.locator('#tab-learn').click()

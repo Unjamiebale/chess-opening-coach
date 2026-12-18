@@ -17,7 +17,7 @@ A free website on GitHub Pages that names the opening in a game, shows other ope
 
 **Players:** all levels, on phones and computers. A level selector sets the rating range for statistics, and includes a masters option. Explanations use plain language.
 
-"Any opening" means every opening and variation in the Lichess opening dataset. A hand-picked list of fun mates, gambits and traps (Scholar's, Légal's, both ICBMs, the Siberian, Fishing Pole and Kieninger traps, and more; 20 in all) sits above the search.
+"Any opening" means every opening and variation in the Lichess opening dataset. A hand-picked list of fun mates, gambits and traps (Scholar's, Légal's, three ICBMs (White's after 1.e4 or 1.Nf3, and Black's), the Siberian, Fishing Pole and Kieninger traps, and more; 21 in all) sits above the search.
 
 ## Constraints
 
@@ -96,6 +96,7 @@ Node.js is not installed in the sandbox. Install it with `sudo apt-get install n
 - Sign in with Lichess: approved.
 - PT: Stockfish (project becomes GPL-3.0); reviews games against PT and online games; offline Lichess tactics set; strength adapts to your results.
 - Learn page: an opening library of all theory pages, 20 more families (66 in all) and 7 more fun lines (20 in all).
+- A knight-first ICBM (1.Nf3 d5 2.e4). Every board marks checkmate like chess.com: the mated king's square red with a # badge, the winner's green with a crown.
 
 ## Open questions
 

@@ -12,12 +12,17 @@ describe('fun lines', () => {
     }
   })
 
-  it('both ICBMs win the queen', () => {
+  it('every ICBM wins the queen', () => {
     for (const line of FUN_LINES.filter((l) => l.name.includes('ICBM'))) {
       const game = new Chess()
       for (const san of line.moves) game.move(san)
       expect(game.history({ verbose: true }).at(-1)?.captured).toBe('q')
     }
+  })
+
+  it('includes the knight-first ICBM', () => {
+    expect(FUN_LINES.filter((l) => l.name.includes('ICBM')).length).toBe(3)
+    expect(FUN_LINES.find((l) => l.name === 'ICBM Gambit (White): knight first')?.moves[0]).toBe('Nf3')
   })
 
   it('has unique names and spots a finished trick', () => {
