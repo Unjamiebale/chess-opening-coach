@@ -3,13 +3,15 @@ import { BORDER_TYPE, Chessboard, COLOR, INPUT_EVENT_TYPE } from 'cm-chessboard/
 import { MARKER_TYPE, Markers } from 'cm-chessboard/src/extensions/markers/Markers.js'
 import { PROMOTION_DIALOG_RESULT_TYPE, PromotionDialog } from 'cm-chessboard/src/extensions/promotion-dialog/PromotionDialog.js'
 
-// Checkmate colours, as on chess.com: the beaten king's square turns red and the winner's green,
-// each with a small badge (a crown for the winner, # for the loser).
+// Game-over colours, as on chess.com. Checkmate: the beaten king's square turns red and the winner's
+// green, each with a small badge (# for the loser, a crown for the winner). A draw: both kings grey, with ½.
 const MATE = {
   lostSquare: { class: 'marker-mate-lost', slice: 'markerSquare' },
   wonSquare: { class: 'marker-mate-won', slice: 'markerSquare' },
+  drawSquare: { class: 'marker-draw', slice: 'markerSquare' },
   lostBadge: { class: 'marker-badge', slice: 'mateLost', position: 'above' },
   wonBadge: { class: 'marker-badge', slice: 'mateWon', position: 'above' },
+  drawBadge: { class: 'marker-badge', slice: 'drawBadge', position: 'above' },
 }
 
 /** Where each king stands, if the side to move is checkmated: `lost` is the mated king. */
@@ -19,6 +21,17 @@ export function mateSquares(fen: string): { lost: string; won: string } | undefi
   const loser = game.turn()
   const king = (color: 'w' | 'b') => game.findPiece({ type: 'k', color })[0]!
   return { lost: king(loser), won: king(loser === 'w' ? 'b' : 'w') }
+}
+
+/**
+ * Both kings' squares if the game is drawn: stalemate, too little material, or the 50-move rule.
+ * Repetition can't be seen from one position, so the caller passes `repeated` when it knows.
+ */
+export function drawSquares(fen: string, repeated = false): string[] | undefined {
+  const game = new Chess(fen)
+  if (game.isCheckmate()) return undefined
+  if (!repeated && !game.isStalemate() && !game.isInsufficientMaterial() && !game.isDrawByFiftyMoves()) return undefined
+  return (['w', 'b'] as const).map((color) => game.findPiece({ type: 'k', color })[0]!)
 }
 
 /** A tap-or-drag board. The owner decides what each move does. */
@@ -64,7 +77,8 @@ export class Board {
     })
   }
 
-  show(fen: string, lastMove?: { from: string; to: string }): void {
+  /** `game` is the whole game when the caller has it, so a draw by repetition shows too. */
+  show(fen: string, lastMove?: { from: string; to: string }, game?: Chess): void {
     this.fen = fen
     this.board.removeLegalMovesMarkers()
     this.board.removeMarkers(MARKER_TYPE.square)
@@ -80,6 +94,10 @@ export class Board {
       this.board.addMarker(MATE.wonSquare, mate.won)
       this.board.addMarker(MATE.lostBadge, mate.lost)
       this.board.addMarker(MATE.wonBadge, mate.won)
+    }
+    for (const square of drawSquares(fen, game?.isThreefoldRepetition()) ?? []) {
+      this.board.addMarker(MATE.drawSquare, square)
+      this.board.addMarker(MATE.drawBadge, square)
     }
     this.board.setPosition(fen, true)
   }

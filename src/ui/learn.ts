@@ -55,7 +55,7 @@ export function setUpLearn(
 
   function show(): void {
     const game = gameAt(ply)
-    board.show(game.fen(), game.history({ verbose: true }).at(-1))
+    board.show(game.fen(), game.history({ verbose: true }).at(-1), game)
     $('lesson-progress').textContent = `${ply} of ${opening!.moves.length} moves`
   }
 
@@ -107,7 +107,8 @@ export function setUpLearn(
     $('lesson-name').textContent = chosen.name
     $('lesson-moves').textContent = numbered(chosen.moves)
     start('study')
-    renderTheory(book, chosen, preview, (o) => open(o))
+    // A line from the page's “play it against” list is learnt from the same side as the page.
+    renderTheory(book, chosen, preview, (o) => open(o, side))
     $('lesson').scrollIntoView({ block: 'nearest' })
   }
 
@@ -131,7 +132,7 @@ export function setUpLearn(
     for (const san of moves) game.move(san)
     const inLine = moves.length <= opening.moves.length
     if (inLine) ply = moves.length
-    board.show(game.fen(), game.history({ verbose: true }).at(-1))
+    board.show(game.fen(), game.history({ verbose: true }).at(-1), game)
     $('lesson-progress').textContent = inLine ? `${ply} of ${opening.moves.length} moves` : 'A typical continuation'
     say(text)
     $('learn-board').scrollIntoView({ block: 'nearest', behavior: 'smooth' })

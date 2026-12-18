@@ -1,5 +1,7 @@
 // Hand-written opening theory. Each `why` lines up with the moves in `line`;
 // '' means "use the note already written for this move in another opening".
+import { EXTRA_E4 } from './extra-e4'
+import { EXTRA_OTHER } from './extra-other'
 import { MORE } from './more'
 
 export interface Against {
@@ -129,7 +131,7 @@ export const THEORY: Theory[] = [
     watch: ['Don’t win the pawn back slowly: the gambit only works while you keep the initiative.', 'Black can decline with 4...Bb6; then a4 chasing the bishop is a good calm plan.'],
   }),
   t({
-    title: 'Ruy Lopez',
+    title: 'Spanish Opening (Ruy Lopez)',
     match: ['Ruy Lopez'],
     side: 'w',
     style: 'Classical · strategic',
@@ -1219,4 +1221,6 @@ export const THEORY: Theory[] = [
     watch: ['...Ne4 hits the bishop: know where it goes (f4 or h4).'],
   }),
   ...MORE,
+  ...EXTRA_E4,
+  ...EXTRA_OTHER,
 ]

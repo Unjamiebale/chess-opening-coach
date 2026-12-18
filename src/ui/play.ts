@@ -79,7 +79,7 @@ export function setUpPlay(book: Book, learn: (opening: Opening) => void) {
   function render(): void {
     const game = gameAt(cursor)
     const last = game.history({ verbose: true }).at(-1)
-    board.show(game.fen(), last)
+    board.show(game.fen(), last, game)
     sessionStorage.setItem(GAME_KEY, JSON.stringify({ moves, cursor }))
 
     const played = moves.slice(0, cursor)

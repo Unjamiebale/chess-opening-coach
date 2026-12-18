@@ -67,7 +67,7 @@ for (const path of [
   cpSync(at(assets + path), at(`public/${path.endsWith('.css') ? 'css/' + path.split('/').pop() : 'pieces/' + path.split('/').pop()}`), { recursive: true })
 }
 
-// Checkmate badges, added to the markers sprite: a green crown for the winner and a red # for the loser.
+// Game-over badges, added to the markers sprite: a green crown for the winner, a red # for the loser, a grey ½ for a draw.
 const badges = `
     <g id="mateWon">
         <circle cx="32" cy="8" r="7.5" fill="#5d9948" stroke="#fff" stroke-width="1"/>
@@ -76,6 +76,10 @@ const badges = `
     <g id="mateLost">
         <circle cx="32" cy="8" r="7.5" fill="#d93b3b" stroke="#fff" stroke-width="1"/>
         <path d="M30.6,3.8 L29.8,12.2 M34.2,3.8 L33.4,12.2 M27.8,6.6 L36.6,6.6 M27.4,9.6 L36.2,9.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>
+    </g>
+    <g id="drawBadge">
+        <circle cx="32" cy="8" r="7.5" fill="#8a8a8a" stroke="#fff" stroke-width="1"/>
+        <path d="M29.2,5.2 L30.6,4.2 L30.6,8.4 M34.6,4.2 L29.6,12 M33.2,9.2 C33.4,8 36.4,8 36.2,9.4 C36,10.4 33.4,11.2 33.2,12 L36.4,12" stroke="#fff" stroke-width="1.1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
     </g>
 </svg>`
 const sprite = at('public/pieces/markers.svg')

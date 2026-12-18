@@ -36,6 +36,8 @@ describe('opening book', () => {
   it('searches all openings', () => {
     expect(book.openings.length).toBeGreaterThan(3000)
     expect(book.search('kings gambit')[0].name).toBe("King's Gambit")
+    expect(book.search('spanish')[0].name).toBe('Ruy Lopez')
+    expect(book.search('russian game')[0].name).toBe("Petrov's Defense")
   })
 
   it('every stored line is legal and ends in a named position', () => {

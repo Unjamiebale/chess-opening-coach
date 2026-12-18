@@ -80,12 +80,16 @@ export class Book {
 
   search(query: string, limit = 50): Opening[] {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+    const fits = (text: string) => {
+      const plainText = text.toLowerCase().replace(/['’]/g, '')
+      return words.every((w) => plainText.includes(w.replace(/['’]/g, '')))
+    }
+    // Openings whose family name matches come first, so "spanish" lists the Ruy Lopez before
+    // "Nimzowitsch Defense: Pseudo-Spanish Variation".
+    const family = (o: Opening) => fits(`${o.name.split(':')[0]} ${aliases(o.name)}`) ? 0 : 1
     return this.openings
-      .filter((o) => {
-        const text = `${o.eco} ${o.name}`.toLowerCase().replace(/['’]/g, '')
-        return words.every((w) => text.includes(w.replace(/['’]/g, '')))
-      })
-      .sort((a, b) => a.moves.length - b.moves.length || a.name.localeCompare(b.name))
+      .filter((o) => fits(`${o.eco} ${o.name} ${aliases(o.name)}`))
+      .sort((a, b) => family(a) - family(b) || a.moves.length - b.moves.length || a.name.localeCompare(b.name))
       .slice(0, limit)
   }
 
@@ -117,3 +121,15 @@ export class Book {
     return size
   }
 }
+
+/** Other common names, so a search for "Spanish" finds the Ruy Lopez. */
+const ALIASES: [RegExp, string][] = [
+  [/^Ruy Lopez/, 'Spanish Opening Spanish Game'],
+  [/^Petrov's Defense/, 'Russian Game Petroff'],
+  [/^Italian Game: Giuoco Piano/, 'Giuoco Piano'],
+  [/^Indian Defense: Budapest/, 'Budapest'],
+  [/^Zukertort Opening/, 'Reti'],
+  [/^Van Geet Opening/, 'Dunst Opening'],
+  [/^Polish Opening/, 'Sokolsky Orangutan'],
+]
+const aliases = (name: string) => ALIASES.filter(([re]) => re.test(name.replace(/’/g, "'"))).map(([, a]) => a).join(' ')

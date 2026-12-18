@@ -1,7 +1,7 @@
 import type { Opening } from './book'
 
 export interface FunLine extends Opening {
-  group: 'Quick mates' | 'Gambits and traps' | 'Just for laughs'
+  group: 'Quick mates' | 'Gambits and traps' | 'Famous games' | 'Just for laughs'
   /** Who is playing the trick. */
   side: 'w' | 'b'
   note: string
@@ -55,6 +55,54 @@ export const FUN_LINES: FunLine[] = [
     'White seems to win a pawn and a queen, but Black ends up a piece ahead.'),
   line('Gambits and traps', 'Halloween Gambit', 'w', 'e4 e5 Nf3 Nc6 Nc3 Nf6 Nxe5 Nxe5 d4 Ng6 e5 Ng8',
     'White gives a knight for two pawns and chases the black knights home. Risky, but scary.'),
+  line('Quick mates', 'Caro-Kann smothered mate', 'w', 'e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2 Ngf6 Nd6#',
+    'Black’s own pieces surround the king, so a lone knight mates. Black should play 5...Ndf6, not 5...Ngf6.'),
+  line('Quick mates', 'Owen Defence trap', 'w', 'e4 b6 d4 Bb7 Bd3 f5 exf5 Bxg2 Qh5+ g6 fxg6 Nf6 gxh7+ Nxh5 Bg6#',
+    'Black grabs a rook on h1 and White gives the queen, then mates with the bishop. Black should not play 3...f5.'),
+  line('Quick mates', 'Dutch Defence bishop mate', 'w', 'd4 f5 Bg5 h6 Bh4 g5 Bg3 f4 e3 h5 Bd3 Rh6 Qxh5+ Rxh5 Bg6#',
+    'Black chases the bishop with pawns and leaves the e8–h5 diagonal open. White gives the queen to mate on g6.'),
+  line('Quick mates', 'From’s Gambit bishop mate', 'b', 'f4 e5 fxe5 d6 exd6 Bxd6 Nc3 Qh4+ g3 Qxg3+ hxg3 Bxg3#',
+    'A trap against the Bird Opening. White must play 4.Nf3 to stop ...Qh4+.'),
+  line('Gambits and traps', 'Noah’s Ark Trap', 'b', 'e4 e5 Nf3 Nc6 Bb5 a6 Ba4 d6 d4 b5 Bb3 Nxd4 Nxd4 exd4 Qxd4 c5 Qd5 Be6 Qc6+ Bd7 Qd5 c4',
+    'Black’s pawns on a6, b5 and c4 trap White’s bishop on b3, like animals in an ark. Grabbing the pawn with 8.Qxd4 is White’s mistake.'),
+  line('Gambits and traps', 'Petrov queen trap', 'w', 'e4 e5 Nf3 Nf6 Nxe5 Nxe4 Qe2 Nf6 Nc6+',
+    'A discovered check wins Black’s queen. After 4.Qe2, Black must play 4...Qe7.'),
+  line('Gambits and traps', 'Queen’s Gambit Accepted rook trap', 'w', 'd4 d5 c4 dxc4 e3 b5 a4 c6 axb5 cxb5 Qf3',
+    'Black hangs on to the extra pawn with ...b5, and the queen wins the rook on a8 down the long diagonal.'),
+  line('Gambits and traps', 'Muzio Gambit', 'w', 'e4 e5 f4 exf4 Nf3 g5 Bc4 g4 O-O gxf3 Qxf3',
+    'A King’s Gambit where White gives a whole knight for a huge lead in development and the open f-file.'),
+  line('Gambits and traps', 'Cochrane Gambit', 'w', 'e4 e5 Nf3 Nf6 Nxe5 d6 Nxf7 Kxf7',
+    'White gives a knight for two pawns against the Petrov to pull Black’s king into the open.'),
+  line('Gambits and traps', 'Frankenstein-Dracula Variation', 'b', 'e4 e5 Nc3 Nf6 Bc4 Nxe4 Qh5 Nd6 Bb3 Nc6 Nb5 g6 Qf3 f5 Qd5 Qe7 Nxc7+ Kd8 Nxa8 b6',
+    'Black gives up a rook, then traps the knight on a8 and gets a big lead in development. Wild and famous.'),
+  line('Gambits and traps', 'Elephant Gambit', 'b', 'e4 e5 Nf3 d5',
+    'Black hits back in the centre at once and offers a pawn. Risky, but full of traps.'),
+  line('Gambits and traps', 'Rousseau Gambit', 'b', 'e4 e5 Nf3 Nc6 Bc4 f5',
+    'A King’s Gambit for Black against the Italian. It opens the f-file but weakens Black’s king.'),
+  line('Gambits and traps', 'Icelandic-Palme Gambit', 'b', 'e4 d5 exd5 Nf6 c4 e6',
+    'Black gives a pawn in the Scandinavian for very fast development.'),
+  line('Gambits and traps', 'Portuguese Gambit', 'b', 'e4 d5 exd5 Nf6 d4 Bg4',
+    'Black develops the bishop with tempo and lets White keep the pawn for a while.'),
+  line('Gambits and traps', 'Lisitsyn Gambit', 'w', 'Nf3 f5 e4',
+    'White offers a pawn against the Dutch set-up straight away.'),
+  line('Gambits and traps', 'Von Hennig-Schara Gambit', 'b', 'd4 d5 c4 e6 Nc3 c5 cxd5 cxd4',
+    'Black gives a pawn in the Tarrasch Defence for quick development and open lines.'),
+  line('Famous games', 'The Opera Game (Morphy, 1858)', 'w', 'e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5 Nxb5 cxb5 Bxb5+ Nbd7 O-O-O Rd8 Rxd7 Rxd7 Rd1 Qe6 Bxd7+ Nxd7 Qb8+ Nxb8 Rd8#',
+    'Paul Morphy’s famous game, played at the opera in Paris. A model of fast development and open lines.'),
+  line('Just for laughs', 'Double Bongcloud', 'w', 'e4 e5 Ke2 Ke7',
+    'Both kings walk out on move two. Top players have played it as a joke in fast games.'),
+  line('Just for laughs', 'Fried Fox', 'b', 'e4 f6 d4 Kf7',
+    'Black weakens the king and then walks it to f7. A famous joke opening.'),
+  line('Just for laughs', 'Wayward Queen Attack', 'w', 'e4 e5 Qh5',
+    'The queen comes out on move two, hoping for Scholar’s Mate. Easy to meet with ...Nc6 and ...g6.'),
+  line('Just for laughs', 'Napoleon Attack', 'w', 'e4 e5 Qf3',
+    'Another early queen, aiming at f7. Named after Napoleon, who is said to have played it.'),
+  line('Just for laughs', 'Borg Defence', 'b', 'e4 g5',
+    'Grob’s opening backwards (Grob spelt backwards is Borg). It weakens Black’s kingside.'),
+  line('Just for laughs', 'Sodium Attack', 'w', 'Na3',
+    'The knight goes to the edge on move one. Na is the symbol for sodium.'),
+  line('Just for laughs', 'Hillbilly Attack', 'w', 'e4 c6 Bc4',
+    'The bishop goes to c4 even though ...d5 will hit it at once.'),
   line('Just for laughs', 'Jerome Gambit', 'w', 'e4 e5 Nf3 Nc6 Bc4 Bc5 Bxf7+ Kxf7 Nxe5+ Nxe5 Qh5+ g6 Qxe5 d6 Qxh8 Qh4',
     'White gives two pieces to drag out the king. It is unsound, but Black has to know how to hit back, as here with ...Qh4.'),
   line('Just for laughs', 'Bongcloud Attack', 'w', 'e4 e5 Ke2',
@@ -62,5 +110,7 @@ export const FUN_LINES: FunLine[] = [
 ]
 
 /** The trick that has just been completed on the board, if any. */
+/** The longest fun line the game has played out, so the Double Bongcloud beats the Bongcloud. */
 export const completedFunLine = (moves: string[]): FunLine | undefined =>
-  FUN_LINES.find((f) => f.moves.every((san, i) => moves[i] === san))
+  FUN_LINES.filter((f) => f.moves.every((san, i) => moves[i] === san))
+    .sort((a, b) => b.moves.length - a.moves.length)[0]

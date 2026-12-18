@@ -13,7 +13,7 @@ const opening = (name: string) => book.openings.find((o) => plain(o.name) === pl
 
 describe('theory pages', () => {
   it('cover about 60 families', () => {
-    expect(THEORY.length).toBeGreaterThanOrEqual(60)
+    expect(THEORY.length).toBeGreaterThanOrEqual(116)
     expect(new Set(THEORY.map((t) => t.title)).size).toBe(THEORY.length)
   })
 
@@ -40,7 +40,10 @@ describe('theory pages', () => {
 
   it('finds the most specific page', () => {
     expect(theoryFor('Sicilian Defense: Najdorf Variation, English Attack')?.title).toBe('Najdorf Sicilian')
-    expect(theoryFor('Sicilian Defense: Kan Variation')?.title).toBe('Sicilian Defence')
+    expect(theoryFor('Sicilian Defense: Kan Variation, Wing Attack')?.title).toBe('Kan Sicilian')
+    expect(theoryFor('Sicilian Defense: Hyperaccelerated Dragon')?.title).toBe('Sicilian Defence')
+    expect(theoryFor('Ruy Lopez: Marshall Attack, Main Line')?.title).toBe('Marshall Attack')
+    expect(theoryFor('Ruy Lopez')?.title).toBe('Spanish Opening (Ruy Lopez)')
     expect(theoryFor("Queen's Gambit Declined: Exchange Variation")?.title).toBe('Queen’s Gambit Declined')
     expect(theoryFor("Queen's Gambit")?.title).toBe('Queen’s Gambit')
     expect(theoryFor("King's Gambit Accepted")?.title).toBe('King’s Gambit')

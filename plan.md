@@ -10,14 +10,14 @@ A free website on GitHub Pages that names the opening in a game, shows other ope
 4. **Counters:** for the other side, list the best replies, with how often each is played and how it scores.
 5. **Learn:** search any opening, step through it, then drill it from either colour. Missed lines come back sooner. Progress is saved in the browser.
 
-6. **Theory pages:** each lesson shows a full page: what the opening is, why every move is played, both sides' plans, when to play it, what to play it against and why, and what to watch out for. 66 families are written by hand (the 5 starters and the fun lines in more depth); other moves get automatic notes, marked as such. An opening library on the Learn page lists every hand-written family in groups: 1.e4 and 1.d4 for each colour, and other first moves.
+6. **Theory pages:** each lesson shows a full page: what the opening is, why every move is played, both sides' plans, when to play it, what to play it against and why, and what to watch out for. 116 families are written by hand (the 5 starters and the fun lines in more depth); other moves get automatic notes, marked as such. An opening library on the Learn page lists every hand-written family in groups: 1.e4 and 1.d4 for each colour, and other first moves.
 7. **Works offline:** can be added to an iPhone home screen and used without internet. Statistics, sign-in and game import need a connection.
 9. **PT (personal trainer):** play games against Stockfish, which adapts to your level: it gets stronger when you win and easier when you lose, and keeps an estimated rating. PT can warn you after a big mistake (with take back and hint). After each game, and for your recent Lichess or Chess.com games, it reviews your moves: accuracy, blunders, mistakes and inaccuracies, what kind of mistake each was (hung a piece, missed a fork, missed or allowed a mate), the better move, and where you left opening theory. A coach report then recommends tactics themes, openings to learn and opening puzzles. Tactics come from an offline set of 2,812 Lichess puzzles in 13 themes, picked near your tactics rating.
 8. **Puzzles:** choose openings (or a starter pick) and solve puzzles from them and their variations, with hints. Types: find the move, name the opening, name the counter (the name of the opponent's reply to your opening), or mixed. Missed puzzles come back.
 
 **Players:** all levels, on phones and computers. A level selector sets the rating range for statistics, and includes a masters option. Explanations use plain language.
 
-"Any opening" means every opening and variation in the Lichess opening dataset. A hand-picked list of fun mates, gambits and traps (Scholar's, Légal's, three ICBMs (White's after 1.e4 or 1.Nf3, and Black's), the Siberian, Fishing Pole and Kieninger traps, and more; 21 in all) sits above the search.
+"Any opening" means every opening and variation in the Lichess opening dataset. A hand-picked list of fun mates, gambits and traps (Scholar's, Légal's, three ICBMs (White's after 1.e4 or 1.Nf3, and Black's), the Siberian, Fishing Pole and Kieninger traps, Noah's Ark, the Opera Game, joke openings like the Double Bongcloud, and more; 46 in all) sits above the search. Search also knows common other names: "Spanish" finds the Ruy Lopez, "Russian" the Petrov.
 
 ## Constraints
 
@@ -96,6 +96,8 @@ Node.js is not installed in the sandbox. Install it with `sudo apt-get install n
 - Sign in with Lichess: approved.
 - PT: Stockfish (project becomes GPL-3.0); reviews games against PT and online games; offline Lichess tactics set; strength adapts to your results.
 - Learn page: an opening library of all theory pages, 20 more families (66 in all) and 7 more fun lines (20 in all).
+- 50 more theory families (116 in all) and 25 more fun lines (46 in all), in groups: quick mates, gambits and traps, famous games, just for laughs. The Ruy Lopez page is titled "Spanish Opening (Ruy Lopez)".
+- A draw (stalemate, repetition, too little material, 50-move rule) greys both kings' squares with a ½ badge.
 - A knight-first ICBM (1.Nf3 d5 2.e4). Every board marks checkmate like chess.com: the mated king's square red with a # badge, the winner's green with a crown.
 
 ## Open questions

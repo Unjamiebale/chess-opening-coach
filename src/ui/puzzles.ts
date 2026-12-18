@@ -89,7 +89,7 @@ export function setUpPuzzles(book: Book) {
 
   function showPosition(): void {
     const game = gameFor(queue[0])
-    board.show(game.fen(), game.history({ verbose: true }).at(-1))
+    board.show(game.fen(), game.history({ verbose: true }).at(-1), game)
   }
 
   function solve(): void {

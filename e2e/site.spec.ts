@@ -267,7 +267,7 @@ test('the opening library lists every theory page by group', async ({ page }) =>
   await expect(page.locator('#theory h2')).toHaveText('About the Berlin Defence')
   await expect(page.locator('#theory')).toContainText('Berlin Wall')
   // All 66 theory pages found an opening to start from.
-  expect(await page.locator('#library li').count()).toBeGreaterThanOrEqual(66)
+  expect(await page.locator('#library li').count()).toBeGreaterThanOrEqual(116)
 })
 
 test('colours the kings after checkmate', async ({ page }) => {
@@ -278,6 +278,34 @@ test('colours the kings after checkmate', async ({ page }) => {
   await expect(page.locator('#play-board g[data-square="e8"] use.marker-mate-won')).toHaveCount(1)
   await expect(page.locator('#play-board use.marker-badge')).toHaveCount(2)
   await page.screenshot({ path: 'test-results/checkmate.png' })
+})
+
+test('greys out both kings after a draw', async ({ page }) => {
+  await page.goto('./')
+  await page.getByText('Load a finished game').click()
+  // Sam Loyd's 10-move stalemate.
+  await page.locator('#pgn').fill('1. e3 a5 2. Qh5 Ra6 3. Qxa5 h5 4. h4 Rah6 5. Qxc7 f6 6. Qxd7+ Kf7 7. Qxb7 Qd3 8. Qxb8 Qh7 9. Qxc8 Kg6 10. Qe6')
+  await page.locator('#pgn-load').click()
+  await expect(page.locator('#play-board use.marker-draw')).toHaveCount(2)
+  await expect(page.locator('#play-board g[data-square="g6"] use.marker-draw')).toHaveCount(1)
+  await expect(page.locator('#play-board use.marker-mate-lost')).toHaveCount(0)
+  // A draw by repetition: the knights go out and back twice.
+  await page.locator('#pgn').fill('1. Nf3 Nf6 2. Ng1 Ng8 3. Nf3 Nf6 4. Ng1 Ng8')
+  await page.locator('#pgn-load').click()
+  await expect(page.locator('#play-board g[data-square="e1"] use.marker-draw')).toHaveCount(1)
+  await expect(page.locator('#play-board use.marker-badge')).toHaveCount(2)
+  await page.screenshot({ path: 'test-results/draw.png' })
+})
+
+test('finds the Spanish and the new pages', async ({ page }) => {
+  await page.goto('./')
+  await page.locator('#tab-learn').click()
+  await page.locator('#search').fill('spanish')
+  await expect(page.locator('#search-list li').first()).toContainText('Ruy Lopez')
+  await expect(page.locator('#library')).toContainText('Spanish Opening (Ruy Lopez)')
+  expect(await page.locator('#library li').count()).toBeGreaterThanOrEqual(116)
+  await page.locator('#fun-list').getByRole('button', { name: /Noah’s Ark Trap/ }).click()
+  await expect(page.locator('#theory')).toContainText('trap the bishop')
 })
 
 test('new fun traps are listed and explained', async ({ page }) => {

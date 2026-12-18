@@ -66,7 +66,7 @@ export function setUpPt(
     if (mode === 'game') {
       const game = replay(moves)
       board.orient(color)
-      board.show(game.fen(), game.history({ verbose: true }).at(-1))
+      board.show(game.fen(), game.history({ verbose: true }).at(-1), game)
       $<HTMLButtonElement>('pt-takeback').disabled = over || busy || !moves.some((_, i) => i % 2 === (color === 'w' ? 0 : 1))
       $<HTMLButtonElement>('pt-resign').disabled = over
       $<HTMLButtonElement>('pt-hint').disabled = over || busy
@@ -274,14 +274,14 @@ export function setUpPt(
   function showFinal(): void {
     if (!reviewed) return
     const game = replay(reviewed.moves)
-    board.show(game.fen(), game.history({ verbose: true }).at(-1))
+    board.show(game.fen(), game.history({ verbose: true }).at(-1), game)
   }
 
   function showMistake(ply: number): void {
     if (!reviewed) return
     const entry = reviewed.review.moves.find((m) => m.ply === ply)!
     const game = replay(reviewed.moves, ply)
-    board.show(game.fen(), game.history({ verbose: true }).at(-1))
+    board.show(game.fen(), game.history({ verbose: true }).at(-1), game)
     const best = reviewed.evals[ply]?.best
     const move = best ? fromUci(game.fen(), best) : undefined
     if (move) board.hint(move.from, move.to)
