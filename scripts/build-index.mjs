@@ -67,4 +67,10 @@ for (const path of [
   cpSync(at(assets + path), at(`public/${path.endsWith('.css') ? 'css/' + path.split('/').pop() : 'pieces/' + path.split('/').pop()}`), { recursive: true })
 }
 
+// Stockfish (GPL-3.0): the small single-threaded build, which needs no special server headers.
+mkdirSync(at('public/engine/'), { recursive: true })
+for (const file of ['stockfish-19-lite-single.js', 'stockfish-19-lite-single.wasm', 'Copying.txt']) {
+  cpSync(at(`node_modules/stockfish/${file.endsWith('.txt') ? '' : 'bin/'}${file}`), at(`public/engine/${file}`))
+}
+
 console.log(`${openings.length} openings, ${positions.length} positions`)

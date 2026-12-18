@@ -3,13 +3,14 @@ import { Book } from './openings/book'
 import { $ } from './ui/dom'
 import { setUpLearn } from './ui/learn'
 import { setUpPlay } from './ui/play'
+import { setUpPt } from './ui/pt'
 import { setUpPuzzles } from './ui/puzzles'
 import './style.css'
 
-type View = 'play' | 'learn' | 'puzzles'
+type View = 'play' | 'learn' | 'puzzles' | 'pt'
 
 function select(view: View): void {
-  for (const name of ['play', 'learn', 'puzzles'] as const) {
+  for (const name of ['play', 'learn', 'puzzles', 'pt'] as const) {
     $(`view-${name}`).hidden = name !== view
     $(`tab-${name}`).ariaPressed = String(name === view)
   }
@@ -39,7 +40,23 @@ async function start(): Promise<void> {
     learn.open(opening)
   })
 
+  const pt = setUpPt(
+    book,
+    (opening, side) => {
+      select('learn')
+      learn.open(opening, side)
+    },
+    (name, side) => {
+      select('puzzles')
+      puzzles.practise(name, side)
+    },
+  )
+
   $('tab-play').onclick = () => select('play')
+  $('tab-pt').onclick = () => {
+    select('pt')
+    pt.activate()
+  }
   $('tab-learn').onclick = () => {
     learn.refresh()
     select('learn')

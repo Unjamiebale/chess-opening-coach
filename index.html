@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://lichess.org https://explorer.lichess.org https://api.chess.com; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://lichess.org https://explorer.lichess.org https://api.chess.com; base-uri 'none'">
   <meta name="description" content="Name chess openings, find counters and practise any line.">
   <title>Chess Opening Coach</title>
   <link rel="manifest" href="./manifest.webmanifest">
@@ -25,6 +25,7 @@
       <button type="button" id="tab-play" aria-pressed="true">Board</button>
       <button type="button" id="tab-learn" aria-pressed="false">Learn</button>
       <button type="button" id="tab-puzzles" aria-pressed="false">Puzzles</button>
+      <button type="button" id="tab-pt" aria-pressed="false" title="Personal trainer">PT</button>
     </nav>
   </header>
 
@@ -137,6 +138,74 @@
       </div>
     </section>
 
+    <section id="view-pt" class="view" hidden>
+      <div class="board-column">
+        <div id="pt-board" class="board"></div>
+        <div id="pt-game" class="card">
+          <p id="pt-status" role="status"></p>
+          <p id="pt-say" class="coach-say" aria-live="polite"></p>
+          <div class="row">
+            <button type="button" id="pt-new">New game</button>
+            <label>You play
+              <select id="pt-colour"><option value="w">White</option><option value="b">Black</option><option value="r">Random</option></select>
+            </label>
+          </div>
+          <div class="row">
+            <button type="button" id="pt-takeback">Take back</button>
+            <button type="button" id="pt-hint">Hint</button>
+            <button type="button" id="pt-resign">Resign</button>
+          </div>
+          <label class="check"><input type="checkbox" id="pt-warn" checked> Warn me after a big mistake</label>
+        </div>
+        <div id="pt-review" class="card" hidden>
+          <h3>Game review</h3>
+          <p id="pt-review-summary"></p>
+          <p id="pt-review-move" role="status"></p>
+          <div class="row">
+            <button type="button" id="pt-review-final">Final position</button>
+            <button type="button" id="pt-review-learn" hidden>Learn this opening</button>
+            <button type="button" id="pt-review-back">Back to PT</button>
+          </div>
+          <ul id="pt-mistakes" class="choices"></ul>
+        </div>
+        <div id="pt-tactic" class="card" hidden>
+          <h3 id="pt-tactic-title"></h3>
+          <p id="pt-tactic-status" role="status"></p>
+          <div class="row">
+            <button type="button" id="pt-tactic-hint">Hint</button>
+            <button type="button" id="pt-tactic-next">Next puzzle</button>
+            <button type="button" id="pt-tactic-back">Back to PT</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-column">
+        <div class="card">
+          <h3>Your coach report</h3>
+          <p id="pt-level-row" class="row" hidden><label>Your level
+            <select id="pt-level"></select></label></p>
+          <p id="pt-rating"></p>
+          <div id="pt-advice"></div>
+        </div>
+        <div class="card">
+          <h3>Tactics practice</h3>
+          <p class="muted">Puzzles near your rating from the free Lichess puzzle collection. They work offline.</p>
+          <ul id="pt-themes" class="choices"></ul>
+        </div>
+        <div class="card">
+          <h3>Review my online games</h3>
+          <form id="pt-import" class="row">
+            <select id="pt-site" aria-label="Site"><option value="lichess">Lichess</option><option value="chess.com">Chess.com</option></select>
+            <input id="pt-username" type="text" placeholder="Username" autocomplete="username" aria-label="Username">
+            <select id="pt-count" aria-label="How many games"><option value="5">Last 5 games</option><option value="10">Last 10 games</option></select>
+            <button type="submit" id="pt-import-go">Review</button>
+          </form>
+          <p id="pt-import-status" class="muted" role="status"></p>
+          <ul id="pt-online-list" class="choices"></ul>
+        </div>
+      </div>
+    </section>
+
     <section id="view-puzzles" class="view" hidden>
       <div class="board-column">
         <div id="puzzle-board" class="board"></div>
@@ -182,7 +251,7 @@
 
   <footer>
     <p><strong>Play fair:</strong> do not use this during an online game against someone else. Lichess and Chess.com forbid it and can ban your account.</p>
-    <p>Opening names: <a href="https://github.com/lichess-org/chess-openings">lichess-org/chess-openings</a> (CC0). Statistics: <a href="https://lichess.org">Lichess</a>. Board: <a href="https://github.com/shaack/cm-chessboard">cm-chessboard</a>; pieces by Colin M.L. Burnett (Wikimedia Commons, CC BY-SA 3.0).</p>
+    <p>Opening names: <a href="https://github.com/lichess-org/chess-openings">lichess-org/chess-openings</a> (CC0). Statistics: <a href="https://lichess.org">Lichess</a>. Board: <a href="https://github.com/shaack/cm-chessboard">cm-chessboard</a>; pieces by Colin M.L. Burnett (Wikimedia Commons, CC BY-SA 3.0). Engine: <a href="https://stockfishchess.org">Stockfish</a> (GPL-3.0, <a href="https://github.com/Unjamiebale/chess-opening-coach">source</a>). Tactics: <a href="https://database.lichess.org/#puzzles">Lichess puzzles</a> (CC0).</p>
   </footer>
 
   <script type="module" src="/src/main.ts"></script>

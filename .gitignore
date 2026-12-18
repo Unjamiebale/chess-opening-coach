@@ -3,6 +3,7 @@ dist/
 public/openings.json
 public/pieces/
 public/css/
+public/engine/
 test-results/
 playwright-report/
 

@@ -12,6 +12,7 @@ A free website on GitHub Pages that names the opening in a game, shows other ope
 
 6. **Theory pages:** each lesson shows a full page: what the opening is, why every move is played, both sides' plans, when to play it, what to play it against and why, and what to watch out for. 66 families are written by hand (the 5 starters and the fun lines in more depth); other moves get automatic notes, marked as such. An opening library on the Learn page lists every hand-written family in groups: 1.e4 and 1.d4 for each colour, and other first moves.
 7. **Works offline:** can be added to an iPhone home screen and used without internet. Statistics, sign-in and game import need a connection.
+9. **PT (personal trainer):** play games against Stockfish, which adapts to your level: it gets stronger when you win and easier when you lose, and keeps an estimated rating. PT can warn you after a big mistake (with take back and hint). After each game, and for your recent Lichess or Chess.com games, it reviews your moves: accuracy, blunders, mistakes and inaccuracies, what kind of mistake each was (hung a piece, missed a fork, missed or allowed a mate), the better move, and where you left opening theory. A coach report then recommends tactics themes, openings to learn and opening puzzles. Tactics come from an offline set of 2,812 Lichess puzzles in 13 themes, picked near your tactics rating.
 8. **Puzzles:** choose openings (or a starter pick) and solve puzzles from them and their variations, with hints. Types: find the move, name the opening, name the counter (the name of the opponent's reply to your opening), or mixed. Missed puzzles come back.
 
 **Players:** all levels, on phones and computers. A level selector sets the rating range for statistics, and includes a masters option. Explanations use plain language.
@@ -33,6 +34,8 @@ A free website on GitHub Pages that names the opening in a game, shows other ope
 | Board | cm-chessboard | MIT |
 | Opening names | [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) | CC0 |
 | Move statistics | Lichess Opening Explorer (`explorer.lichess.org`) | Free, needs sign-in |
+| Engine | Stockfish 19 lite, single-threaded WASM (`stockfish` on npm), about 1.9 MB | GPL-3.0 |
+| Tactics | [Lichess puzzle database](https://database.lichess.org/#puzzles), a 2,812-puzzle sample in `public/tactics.json` | CC0 |
 | Tests | Vitest, Playwright | MIT / Apache-2.0 |
 | Deploy | GitHub Actions to GitHub Pages | free for public repos |
 
@@ -40,7 +43,7 @@ Statistics by rating level need "Sign in with Lichess" (OAuth with PKCE, which w
 
 Game import reads finished games only, from the public Lichess and Chess.com APIs. In testing on 16 December 2026, Lichess returned "Not found" for game downloads without sign-in, so the site sends the sign-in token when there is one.
 
-A chess engine (Stockfish) is left for later: it is GPL-3.0 and a large download.
+Because the site includes Stockfish, the project is licensed under GPL-3.0 (see `LICENSE`). The single-threaded engine needs no special server headers, so it runs on GitHub Pages. It needs iOS 16 or later on iPhones. `scripts/build-tactics.mjs` rebuilds the puzzle sample; it streams only the start of the database.
 
 ## Layout
 
@@ -51,6 +54,7 @@ src/
   explorer/   Lichess sign-in, requests, caching
   import/     Lichess and Chess.com game import
   trainer/    drills and review schedule
+  coach/      PT: engine, game review, profile and advice, tactics
   ui/         board and pages
 scripts/      build the index from the TSV files
 tests/
@@ -90,6 +94,7 @@ Node.js is not installed in the sandbox. Install it with `sudo apt-get install n
 - No preference for name or look; keep the working name.
 
 - Sign in with Lichess: approved.
+- PT: Stockfish (project becomes GPL-3.0); reviews games against PT and online games; offline Lichess tactics set; strength adapts to your results.
 - Learn page: an opening library of all theory pages, 20 more families (66 in all) and 7 more fun lines (20 in all).
 
 ## Open questions
@@ -97,6 +102,8 @@ Node.js is not installed in the sandbox. Install it with `sudo apt-get install n
 - None at present.
 
 ## Still to check
+
+- PT on a real iPhone SE: engine speed, and that it loads in the home-screen app (needs iOS 16+).
 
 - Real Lichess sign-in, level statistics and game import (tests use fakes).
 - Real Chess.com import.

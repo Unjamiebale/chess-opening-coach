@@ -235,6 +235,13 @@ test('works offline after the first visit', async ({ page, context }) => {
   await page.locator('#tab-learn').click()
   await page.getByRole('button', { name: /Scholar's Mate/ }).click()
   await expect(page.locator('#theory')).toContainText('When to play it')
+  // PT's engine and puzzles are saved for offline use too.
+  await page.locator('#tab-pt').click()
+  await page.locator('#pt-new').click()
+  await tap(page, 'pt-board', 'e2', 'e4')
+  await expect(page.locator('#pt-status')).toHaveText('Your move.', { timeout: 20_000 })
+  await page.locator('#pt-themes button', { hasText: 'Pins' }).click()
+  await expect(page.locator('#pt-tactic-status')).toContainText('find the best move', { timeout: 10_000 })
   await context.setOffline(false)
 })
 
@@ -269,4 +276,74 @@ test('new fun traps are listed and explained', async ({ page }) => {
   await page.locator('#fun-list').getByRole('button', { name: /Siberian Trap/ }).click()
   await expect(page.locator('#lesson-side')).toHaveValue('b')
   await expect(page.locator('#theory')).toContainText('removes the defender of h2')
+})
+
+test.describe('PT, the personal trainer', () => {
+  test('plays a game, warns about a blunder and takes it back', async ({ page }) => {
+    const errors: string[] = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    await page.goto('./')
+    // Start from 1.e4 d5, where Qg4 drops the queen to ...Bxg4.
+    await page.evaluate(() => localStorage.setItem('coach.pt.current', JSON.stringify({ color: 'w', moves: ['e4', 'd5'] })))
+    await page.reload()
+    await page.locator('#tab-pt').click()
+    await expect(page.locator('#pt-status')).toHaveText('Your move.')
+    await tap(page, 'pt-board', 'd1', 'g4')
+    await expect(page.locator('#pt-say')).toContainText('Qg4 is a big mistake', { timeout: 20_000 })
+    await expect(page.locator('#pt-status')).toHaveText('Your move.', { timeout: 20_000 })
+    await page.locator('#pt-takeback').click()
+    await page.waitForTimeout(800)
+    await expect(pieceOn(page, 'pt-board', 'd1')).toHaveCount(1)
+    await expect(pieceOn(page, 'pt-board', 'g4')).toHaveCount(0)
+
+    await tap(page, 'pt-board', 'e4', 'd5')
+    await expect(page.locator('#pt-status')).toHaveText('Your move.', { timeout: 20_000 })
+    await page.locator('#pt-resign').click()
+    await expect(page.locator('#pt-review')).toBeVisible({ timeout: 20_000 })
+    await expect(page.locator('#pt-review-summary')).toContainText('You resigned. Your rating is now about 880')
+    await expect(page.locator('#pt-review-summary')).toContainText('Accuracy')
+    await expect(page.locator('#pt-rating')).toContainText('Last 1 game: 0 won, 0 drawn, 1 lost')
+    expect(errors).toEqual([])
+  })
+
+  test.describe('with a known puzzle', () => {
+    // The offline cache would answer before the fake puzzle file could.
+    test.use({ serviceWorkers: 'block' })
+
+    test('solves a tactics puzzle', async ({ page }) => {
+      // One known puzzle: after ...h6, Nc7+ forks king and rook.
+      await page.route('**/tactics.json', (route) => route.fulfill({
+        json: { source: 'test', themes: ['fork'], puzzles: [['t1', 'r3k3/7p/8/3N4/8/8/8/4K3 b - - 0 1', 'h7h6 d5c7 e8d7 c7a8', 900, [0]]] },
+      }))
+      await page.goto('./')
+      await page.locator('#tab-pt').click()
+      await page.locator('#pt-themes button', { hasText: 'Forks' }).click()
+      await expect(page.locator('#pt-tactic-title')).toContainText('Forks')
+      await expect(page.locator('#pt-tactic-status')).toContainText('find the best move for White')
+      await tap(page, 'pt-board', 'd5', 'b4')
+      await expect(page.locator('#pt-tactic-status')).toContainText('Not that one')
+      await tap(page, 'pt-board', 'd5', 'c7')
+      await expect(page.locator('#pt-tactic-status')).toContainText('Your move again')
+      await tap(page, 'pt-board', 'c7', 'a8')
+      await expect(page.locator('#pt-tactic-status')).toContainText('Solved, with some help')
+      await expect(page.locator('#pt-themes')).toContainText('0 of 1 solved first time')
+    })
+  })
+
+  test('reviews online games and gives advice', async ({ page }) => {
+    await page.route('https://lichess.org/api/games/**', (route) =>
+      route.fulfill({ body: JSON.stringify({ pgn: '[White "ann"]\n[Black "Bob"]\n[Result "0-1"]\n[Date "2026.12.01"]\n\n1. e4 d5 2. Qg4 Bxg4 0-1' }) + '\n' }),
+    )
+    await page.goto('./')
+    await page.locator('#tab-pt').click()
+    await page.locator('#pt-username').fill('ann')
+    await page.locator('#pt-import-go').click()
+    await expect(page.locator('#pt-import-status')).toContainText('Reviewed 1 game', { timeout: 30_000 })
+    await expect(page.locator('#pt-advice')).toContainText('Keep your pieces protected')
+    await expect(page.locator('#pt-themes li').first()).toContainText('For you')
+    await page.locator('#pt-online-list button').click()
+    await expect(page.locator('#pt-mistakes')).toContainText('Qg4')
+    await page.locator('#pt-mistakes button').first().click()
+    await expect(page.locator('#pt-review-move')).toContainText('Better was')
+  })
 })

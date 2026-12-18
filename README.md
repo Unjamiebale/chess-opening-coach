@@ -1,6 +1,6 @@
 # Chess Opening Coach
 
-A free website that names the opening in a chess game, shows other openings you could play and how your opponent can counter, and lets you practise any opening, with puzzles on the ones you choose.
+A free website that names the opening in a chess game, shows other openings you could play and how your opponent can counter, and lets you practise any opening, with puzzles on the ones you choose. PT, the personal trainer, plays you at your level, reviews your games and recommends tactics and openings to work on.
 
 **Site:** https://unjamiebale.github.io/chess-opening-coach/
 
@@ -28,3 +28,9 @@ See [plan.md](plan.md) for the plan.
 - Board: [cm-chessboard](https://github.com/shaack/cm-chessboard) (MIT); pieces by Colin M.L. Burnett (CC BY-SA 3.0)
 - Rules: [chess.js](https://github.com/jhlywa/chess.js) (BSD-2-Clause)
 - Statistics: [Lichess](https://lichess.org)
+- Engine: [Stockfish](https://stockfishchess.org) via [stockfish.js](https://github.com/nmrugg/stockfish.js) (GPL-3.0)
+- Tactics puzzles: [Lichess puzzle database](https://database.lichess.org/#puzzles) (CC0)
+
+## Licence
+
+GPL-3.0, because the site includes Stockfish. See [LICENSE](LICENSE).

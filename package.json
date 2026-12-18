@@ -1,6 +1,7 @@
 {
   "name": "chess-opening-coach",
   "private": true,
+  "license": "GPL-3.0",
   "version": "0.1.0",
   "type": "module",
   "scripts": {
@@ -13,7 +14,8 @@
   },
   "dependencies": {
     "chess.js": "^1.4.0",
-    "cm-chessboard": "^8.15.8"
+    "cm-chessboard": "^8.15.8",
+    "stockfish": "^19.0.2"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",
