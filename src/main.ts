@@ -5,6 +5,7 @@ import { setUpLearn } from './ui/learn'
 import { setUpPlay } from './ui/play'
 import { setUpPt } from './ui/pt'
 import { setUpPuzzles } from './ui/puzzles'
+import { setUpTutorial } from './ui/tutorial'
 import './style.css'
 
 type View = 'play' | 'learn' | 'puzzles' | 'pt'
@@ -65,6 +66,8 @@ async function start(): Promise<void> {
   $('loading').hidden = true
   $('app').hidden = false
   if (signInProblem) $('import-status').textContent = signInProblem
+  // Pops up on the first visit; the ? button opens it again.
+  setUpTutorial((tab) => $(`tab-${tab}`).click())
 }
 
 function watchConnection(): void {

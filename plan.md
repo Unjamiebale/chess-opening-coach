@@ -17,7 +17,7 @@ A free website on GitHub Pages that names the opening in a game, shows other ope
 
 **Players:** all levels, on phones and computers. A level selector sets the rating range for statistics, and includes a masters option. Explanations use plain language.
 
-"Any opening" means every opening and variation in the Lichess opening dataset. A hand-picked list of fun mates, gambits and traps (Scholar's, Légal's, three ICBMs (White's after 1.e4 or 1.Nf3, and Black's), the Siberian, Fishing Pole and Kieninger traps, Noah's Ark, the Opera Game, joke openings like the Double Bongcloud, and more; 46 in all) sits above the search. Search also knows common other names: "Spanish" finds the Ruy Lopez, "Russian" the Petrov.
+"Any opening" means every opening and variation in the Lichess opening dataset. A hand-picked list of fun mates, gambits and traps (Scholar's, Légal's, three ICBMs (White's after 1.e4 or 1.Nf3, and Black's), the Siberian, Fishing Pole and Kieninger traps, Noah's Ark, the Würzburger, Marshall, Rubinstein, Tarrasch, Magnus Smith and Halosar traps, the Opera Game, joke openings like the Double Bongcloud, and more; 58 in all) sits above the search. Search also knows common other names: "Spanish" finds the Ruy Lopez, "Russian" the Petrov.
 
 ## Constraints
 
@@ -97,6 +97,8 @@ Node.js is not installed in the sandbox. Install it with `sudo apt-get install n
 - PT: Stockfish (project becomes GPL-3.0); reviews games against PT and online games; offline Lichess tactics set; strength adapts to your results.
 - Learn page: an opening library of all theory pages, 20 more families (66 in all) and 7 more fun lines (20 in all).
 - 50 more theory families (116 in all) and 25 more fun lines (46 in all), in groups: quick mates, gambits and traps, famous games, just for laughs. The Ruy Lopez page is titled "Spanish Opening (Ruy Lopez)".
+- A tutorial pops up on the first visit (a tour of the site, and the rules of chess with small diagrams). The ? button at the top opens it again.
+- 12 more fun lines, checked against Wikipedia's articles on named chess traps and irregular openings (explanations in our own words).
 - A draw (stalemate, repetition, too little material, 50-move rule) greys both kings' squares with a ½ badge.
 - A knight-first ICBM (1.Nf3 d5 2.e4). Every board marks checkmate like chess.com: the mated king's square red with a # badge, the winner's green with a crown.
 

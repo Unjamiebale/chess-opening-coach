@@ -1,6 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 
 test.beforeEach(async ({ page }) => {
+  // The first-visit tutorial is tested on its own; elsewhere it is marked as seen.
+  await page.addInitScript(() => localStorage.setItem('coach.tour.done', '1'))
   // Lichess is faked, so the tests do not depend on it.
   await page.route('https://explorer.lichess.org/**', (route) =>
     route.fulfill({ json: { moves: [{ san: 'Nf3', white: 500, draws: 200, black: 300 }] } }),
@@ -278,6 +280,47 @@ test('colours the kings after checkmate', async ({ page }) => {
   await expect(page.locator('#play-board g[data-square="e8"] use.marker-mate-won')).toHaveCount(1)
   await expect(page.locator('#play-board use.marker-badge')).toHaveCount(2)
   await page.screenshot({ path: 'test-results/checkmate.png' })
+})
+
+test('shows the tutorial on the first visit only, and again from the ? button', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('visited')) localStorage.removeItem('coach.tour.done')
+    sessionStorage.setItem('visited', '1')
+  })
+  await page.goto('./')
+  const tour = page.locator('#tour')
+  await expect(tour).toBeVisible()
+  await expect(tour).toContainText('Welcome to Chess Opening Coach')
+  await tour.getByRole('button', { name: 'Show me the site' }).click()
+  await expect(tour.locator('h2')).toHaveText('Board: play out any game')
+  await tour.getByRole('button', { name: 'Next' }).click()
+  await expect(page.locator('#tab-learn')).toHaveAttribute('aria-pressed', 'true')
+  for (let i = 0; i < 3; i++) await tour.getByRole('button', { name: 'Next' }).click()
+  await tour.getByRole('button', { name: 'Teach me chess' }).click()
+  await expect(tour).toContainText('The board and the goal')
+  await tour.getByRole('button', { name: 'Next' }).click()
+  await expect(tour.locator('h2')).toHaveText('The pawn')
+  await expect(tour.locator('.mini-board .dot')).toHaveCount(3)
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.screenshot({ path: 'test-results/tutorial-phone.png' })
+  await tour.getByRole('button', { name: 'Close' }).click()
+  await expect(tour).toBeHidden()
+  await page.reload()
+  await expect(page.locator('#app')).toBeVisible()
+  await expect(tour).toBeHidden()
+  await page.locator('#tab-help').click()
+  await expect(tour).toBeVisible()
+  await tour.getByRole('button', { name: 'Skip' }).click()
+  await expect(tour).toBeHidden()
+})
+
+test('the Würzburger and other new traps have pages', async ({ page }) => {
+  await page.goto('./')
+  await page.locator('#tab-learn').click()
+  await page.locator('#fun-list').getByRole('button', { name: /Würzburger Trap/ }).click()
+  await expect(page.locator('#theory')).toContainText('Max Würzburger')
+  await page.locator('#fun-list').getByRole('button', { name: /Halosar Trap/ }).click()
+  await expect(page.locator('#theory')).toContainText('Nxc7, which is checkmate')
 })
 
 test('greys out both kings after a draw', async ({ page }) => {

@@ -26,6 +26,7 @@
       <button type="button" id="tab-learn" aria-pressed="false">Learn</button>
       <button type="button" id="tab-puzzles" aria-pressed="false">Puzzles</button>
       <button type="button" id="tab-pt" aria-pressed="false" title="Personal trainer">PT</button>
+      <button type="button" id="tab-help" aria-label="Help and tutorial" title="Help and tutorial">?</button>
     </nav>
   </header>
 
@@ -248,6 +249,10 @@
       </div>
     </section>
   </main>
+
+  <dialog id="tour" class="tour" aria-labelledby="tour-title" hidden>
+    <div id="tour-body"></div>
+  </dialog>
 
   <footer>
     <p><strong>Play fair:</strong> do not use this during an online game against someone else. Lichess and Chess.com forbid it and can ban your account.</p>
