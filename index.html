@@ -96,6 +96,7 @@
           <h2 id="lesson-name"></h2>
           <p id="lesson-moves" class="muted"></p>
           <p id="lesson-note"></p>
+          <p id="practise-note" class="muted" hidden>The moves and the study page are hidden while you practise. Press Study to see them again.</p>
           <div class="row">
             <button type="button" id="mode-study">Study</button>
             <button type="button" id="mode-practise">Practise</button>
@@ -112,30 +113,42 @@
           <button type="button" id="lesson-puzzles">Puzzles on this opening</button>
           <button type="button" id="lesson-analyse">Open on the analysis board</button>
         </div>
+        <div id="variations" class="card" hidden>
+          <h3 id="variations-title"></h3>
+          <p id="variations-status" role="status"></p>
+          <div class="row">
+            <button type="button" id="variation-prev">◀ Previous variation</button>
+            <button type="button" id="variation-next">Next variation ▶</button>
+          </div>
+          <details>
+            <summary id="variations-count">All variations</summary>
+            <ol id="variations-list" class="choices variations-list"></ol>
+          </details>
+        </div>
       </div>
 
       <article id="theory" class="card theory" hidden aria-label="Opening theory"></article>
 
       <div class="info-column">
-        <div class="card" id="due" hidden>
-          <h3>Ready to practise</h3>
+        <details class="card fold" id="due" open hidden>
+          <summary><h3>Ready to practise</h3></summary>
           <ul id="due-list" class="choices"></ul>
-        </div>
-        <div class="card">
-          <h3>Opening library</h3>
+        </details>
+        <details class="card fold" id="fold-library" open>
+          <summary><h3>Opening library</h3></summary>
           <p class="muted">Openings with a full theory page. Tap a group, then an opening.</p>
           <div id="library" class="library"></div>
-        </div>
-        <div class="card">
-          <h3>Fun mates, gambits and traps</h3>
+        </details>
+        <details class="card fold" id="fold-fun" open>
+          <summary><h3>Fun mates, gambits and traps</h3></summary>
           <ul id="fun-list" class="choices"></ul>
-        </div>
-        <div class="card">
-          <h3><label for="search">Find an opening</label></h3>
-          <input id="search" type="search" placeholder="e.g. Sicilian Najdorf" autocomplete="off">
+        </details>
+        <details class="card fold" id="fold-search" open>
+          <summary><h3>Find an opening</h3></summary>
+          <input id="search" type="search" placeholder="e.g. Sicilian Najdorf" autocomplete="off" aria-label="Find an opening">
           <p id="search-status" class="muted" role="status"></p>
           <ul id="search-list" class="choices"></ul>
-        </div>
+        </details>
       </div>
     </section>
 
@@ -157,6 +170,7 @@
             <button type="button" id="pt-resign">Resign</button>
           </div>
           <label class="check"><input type="checkbox" id="pt-warn" checked> Warn me after a big mistake</label>
+          <label class="check"><input type="checkbox" id="pt-talk" checked> PT talks during the game</label>
         </div>
         <div id="pt-review" class="card" hidden>
           <h3>Game review</h3>
@@ -169,12 +183,25 @@
           </div>
           <ul id="pt-mistakes" class="choices"></ul>
         </div>
+        <div id="pt-lesson" class="card" hidden>
+          <h3 id="pt-lesson-title"></h3>
+          <div id="pt-lesson-text"></div>
+          <h4 id="pt-lesson-example"></h4>
+          <p id="pt-lesson-status" role="status"></p>
+          <div class="row">
+            <button type="button" id="pt-lesson-show">Show me</button>
+            <button type="button" id="pt-lesson-next">Next example</button>
+            <button type="button" id="pt-lesson-start" class="primary">Start puzzles</button>
+            <button type="button" id="pt-lesson-back">Back to PT</button>
+          </div>
+        </div>
         <div id="pt-tactic" class="card" hidden>
           <h3 id="pt-tactic-title"></h3>
           <p id="pt-tactic-status" role="status"></p>
           <div class="row">
             <button type="button" id="pt-tactic-hint">Hint</button>
             <button type="button" id="pt-tactic-next">Next puzzle</button>
+            <button type="button" id="pt-tactic-lesson">Lesson</button>
             <button type="button" id="pt-tactic-back">Back to PT</button>
           </div>
         </div>
@@ -190,7 +217,7 @@
         </div>
         <div class="card">
           <h3>Tactics practice</h3>
-          <p class="muted">Puzzles near your rating from the free Lichess puzzle collection. They work offline.</p>
+          <p class="muted">Each theme starts with a short lesson and examples, then puzzles near your rating from the free Lichess puzzle collection. They work offline.</p>
           <ul id="pt-themes" class="choices"></ul>
         </div>
         <div class="card">

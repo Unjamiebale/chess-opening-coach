@@ -33,6 +33,24 @@ describe('opening book', () => {
     expect(replies.length).toBeGreaterThan(10)
   })
 
+  it('lists every named variation of an opening', () => {
+    const find = (name: string) => book.openings.find((o) => o.name === name)!
+    const names = (name: string) => book.variations(find(name)).map((o) => o.name)
+    const sicilian = names('Sicilian Defense')
+    expect(sicilian.length).toBeGreaterThan(100)
+    expect(sicilian).toContain('Sicilian Defense: Najdorf Variation')
+    expect(sicilian).not.toContain('Sicilian Defense')
+    expect(new Set(sicilian).size).toBe(sicilian.length)
+    const kings = names("King's Gambit")
+    expect(kings).toContain("King's Gambit Accepted: Kieseritzky Gambit")
+    expect(kings).toContain("King's Gambit Declined: Falkbeer Countergambit")
+    const queens = names("Queen's Gambit")
+    expect(queens).toContain('Slav Defense')
+    expect(queens).toContain("Queen's Gambit Accepted")
+    expect(queens).toContain("Queen's Gambit Declined: Albin Countergambit")
+    expect(names('Sicilian Defense: Najdorf Variation')).toContain('Sicilian Defense: Najdorf Variation, English Attack')
+  })
+
   it('searches all openings', () => {
     expect(book.openings.length).toBeGreaterThan(3000)
     expect(book.search('kings gambit')[0].name).toBe("King's Gambit")

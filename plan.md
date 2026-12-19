@@ -97,6 +97,9 @@ Node.js is not installed in the sandbox. Install it with `sudo apt-get install n
 - PT: Stockfish (project becomes GPL-3.0); reviews games against PT and online games; offline Lichess tactics set; strength adapts to your results.
 - Learn page: an opening library of all theory pages, 20 more families (66 in all) and 7 more fun lines (20 in all).
 - 50 more theory families (116 in all) and 25 more fun lines (46 in all), in groups: quick mates, gambits and traps, famous games, just for laughs. The Ruy Lopez page is titled "Spanish Opening (Ruy Lopez)".
+- Learn: practice hides the moves and the study page; the study page and the opening lists fold away (and stay folded); every opening has a "Variations" card that steps through all its named variations with Next and Previous (336 for the Sicilian, 177 for the King's Gambit, 255 for the Queen's Gambit). Variations without a hand-written page get automatic move notes.
+- PT talks during games, in text (no voice, as decided): it names the opening, says when the book ends, comments on your mistakes and good moves, castling and captures, says when someone is clearly better, and explains its own moves. A switch turns it off.
+- Every PT tactics theme opens with a lesson first: the idea, how to spot it, and two worked examples to try on the board, then puzzles.
 - A tutorial pops up on the first visit (a tour of the site, and the rules of chess with small diagrams). The ? button at the top opens it again.
 - 12 more fun lines, checked against Wikipedia's articles on named chess traps and irregular openings (explanations in our own words).
 - A draw (stalemate, repetition, too little material, 50-move rule) greys both kings' squares with a ½ badge.

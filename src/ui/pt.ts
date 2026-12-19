@@ -3,6 +3,8 @@ import { Engine, fromUci, moveForRating } from '../coach/engine'
 import { addGame, advise, LEVELS, loadProfile, ratingAfter, record, saveProfile, summarise } from '../coach/profile'
 import { describeMistake, explainCause, finalScore, forWhite, reviewGame, type GameReview, type PositionEval } from '../coach/review'
 import { pickTactic, solves, THEME_NAMES, toTactics, type Tactic, type TacticsData } from '../coach/tactics'
+import { exampleStart, LESSONS } from '../coach/lessons'
+import { newTalk, talkAboutMyMove, talkAboutYourMove, type TalkState } from '../coach/talk'
 import { chessComGames, lichessGames, type ImportedGame } from '../import/games'
 import type { Book, Opening } from '../openings/book'
 import { Board } from './board'
@@ -10,8 +12,9 @@ import { $, h } from './dom'
 
 const CURRENT = 'coach.pt.current'
 const WARN = 'coach.pt.warn'
+const TALK = 'coach.pt.talk'
 
-type Mode = 'game' | 'review' | 'tactic'
+type Mode = 'game' | 'review' | 'tactic' | 'lesson'
 interface Reviewed { review: GameReview; moves: string[]; evals: PositionEval[]; title: string }
 
 const colour = (side: 'w' | 'b') => (side === 'w' ? 'White' : 'Black')
@@ -39,6 +42,10 @@ export function setUpPt(
   let over = true
   let busy = false
   let gameId = 0
+  // What PT says during the game: its comments on your last move wait to be shown with its reply.
+  let talk: TalkState = newTalk()
+  let yourTalk: string[] = []
+  const talking = () => $<HTMLInputElement>('pt-talk').checked
 
   // The game being reviewed, and the puzzle being solved.
   let reviewed: Reviewed | undefined
@@ -49,6 +56,7 @@ export function setUpPt(
     const uci = from + to + (promotion ?? '')
     if (mode === 'game') playerMove(uci)
     else if (mode === 'tactic') tacticMove(uci)
+    else if (mode === 'lesson') lessonMove(uci)
     else show()
   })
 
@@ -60,6 +68,7 @@ export function setUpPt(
     $('pt-game').hidden = next !== 'game'
     $('pt-review').hidden = next !== 'review'
     $('pt-tactic').hidden = next !== 'tactic'
+    $('pt-lesson').hidden = next !== 'lesson'
   }
 
   function show(): void {
@@ -72,6 +81,8 @@ export function setUpPt(
       $<HTMLButtonElement>('pt-hint').disabled = over || busy
     } else if (mode === 'tactic' && tactic) {
       board.show(tactic.game.fen(), tactic.game.history({ verbose: true }).at(-1))
+    } else if (mode === 'lesson' && lesson) {
+      board.show(lesson.game.fen(), lesson.game.history({ verbose: true }).at(-1), lesson.game)
     }
   }
 
@@ -106,6 +117,8 @@ export function setUpPt(
     over = false
     busy = false
     gameId++
+    talk = newTalk()
+    yourTalk = []
     profile.started = true
     saveProfile(profile)
     renderReport()
@@ -133,8 +146,10 @@ export function setUpPt(
 
   async function afterPlayer(id: number): Promise<void> {
     const ply = moves.length - 1
+    yourTalk = []
     try {
-      if ($<HTMLInputElement>('pt-warn').checked) {
+      const warn = $<HTMLInputElement>('pt-warn').checked
+      if (warn || talking()) {
         busy = true
         status('PT is thinking…')
         const known: PositionEval[] = []
@@ -142,9 +157,10 @@ export function setUpPt(
         known[ply + 1] = await evalAt(ply + 1)
         if (id !== gameId) return
         const last = reviewGame(moves.slice(0, ply + 1), known, color).moves.at(-1)
-        if (last?.kind === 'blunder' && last.cause) {
-          say(`PT: Careful, ${last.san} is a big mistake. ${explainCause(last.cause)} Press Take back to try another move.`)
-        }
+        const warned = warn && last?.kind === 'blunder' && !!last.cause
+        if (warned) yourTalk.push(`Careful, ${last!.san} is a big mistake. ${explainCause(last!.cause!)} Press Take back to try another move.`)
+        if (talking()) yourTalk.push(...talkAboutYourMove({ moves, color, book, state: talk, review: last, after: known[ply + 1], warned }))
+        if (yourTalk.length) say(`PT: ${yourTalk.join(' ')}`)
       } else {
         void evalAt(ply).catch(() => {})
         void evalAt(ply + 1).catch(() => {})
@@ -172,8 +188,17 @@ export function setUpPt(
       busy = false
       show()
       if (replay(moves).isGameOver()) return finish()
+      if (talking()) {
+        const after = await evalAt(moves.length).catch(() => undefined)
+        if (id !== gameId) return
+        const mine = talkAboutMyMove({ moves, color, book, state: talk, after })
+        // If both moves changed the opening's name, only the latest name is worth saying.
+        const named = (line: string) => line.startsWith('This is the ')
+        const yours = mine.some(named) ? yourTalk.filter((line) => !named(line)) : yourTalk
+        say(`PT: ${[...yours, ...mine].join(' ')}`)
+        yourTalk = []
+      } else void evalAt(moves.length).catch(() => {})
       status('Your move.')
-      void evalAt(moves.length).catch(() => {})
     } catch (error) {
       if (id === gameId) engineFailed(error)
     } finally {
@@ -287,6 +312,77 @@ export function setUpPt(
     if (move) board.hint(move.from, move.to)
     $('pt-review-move').textContent = `Move ${moveNumber(ply)} ${describeMistake(entry)} The highlighted squares show the better move.`
     $('pt-board').scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }
+
+  // ---- Lessons: the idea behind a theme, with examples to try, before its puzzles ----
+
+  let lesson: { theme: string; index: number; step: number; game: Chess; done: boolean } | undefined
+  let lessonTimer: number | undefined
+
+  function openLesson(theme: string): void {
+    const data = LESSONS[theme]
+    if (!data) return void startTactic(theme)
+    setMode('lesson')
+    $('pt-lesson-title').textContent = `Lesson: ${THEME_NAMES[theme] ?? theme}`
+    $('pt-lesson-text').replaceChildren(
+      ...data.idea.map((p) => h('p', {}, p)),
+      h('h4', {}, 'How to spot it'),
+      h('ul', {}, ...data.spot.map((p) => h('li', {}, p))),
+    )
+    loadExample(theme, 0)
+    $('pt-board').scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }
+
+  function loadExample(theme: string, index: number): void {
+    clearTimeout(lessonTimer)
+    const examples = LESSONS[theme].examples
+    const example = examples[index]
+    const game = exampleStart(example)
+    lesson = { theme, index, step: 0, game, done: false }
+    board.orient(game.turn())
+    show()
+    $('pt-lesson-example').textContent = `Example ${index + 1} of ${examples.length}`
+    $('pt-lesson-status').textContent = `${example.intro} Find the move on the board, or press Show me.`
+    $<HTMLButtonElement>('pt-lesson-next').textContent = index < examples.length - 1 ? 'Next example' : 'First example'
+    $<HTMLButtonElement>('pt-lesson-show').disabled = false
+  }
+
+  function lessonStep(): void {
+    if (!lesson || lesson.done) return
+    const example = LESSONS[lesson.theme].examples[lesson.index]
+    lesson.game.move(example.moves[lesson.step])
+    const caption = example.captions[lesson.step]
+    lesson.step++
+    show()
+    const finished = lesson.step >= example.moves.length
+    lesson.done = finished
+    $<HTMLButtonElement>('pt-lesson-show').disabled = finished
+    $('pt-lesson-status').textContent = finished ? `${caption} Press Next example, or Start puzzles.` : caption
+    // The other side's replies play by themselves.
+    if (!finished && lesson.step % 2 === 1) {
+      const current = lesson
+      lessonTimer = setTimeout(() => {
+        if (lesson === current) lessonStep()
+      }, 1200)
+    }
+  }
+
+  function lessonMove(uci: string): void {
+    if (!lesson || lesson.done || lesson.step % 2 === 1) return show()
+    const example = LESSONS[lesson.theme].examples[lesson.index]
+    const played = fromUci(lesson.game.fen(), uci)
+    if (!played) return show()
+    if (played.san === example.moves[lesson.step]) return lessonStep()
+    if (lesson.step === 0 && example.accept?.includes(played.san)) {
+      lesson.game.move(played.san)
+      lesson.done = true
+      show()
+      $<HTMLButtonElement>('pt-lesson-show').disabled = true
+      $('pt-lesson-status').textContent = `${played.san} works too. ${example.captions[0]} Press Next example, or Start puzzles.`
+      return
+    }
+    show()
+    $('pt-lesson-status').textContent = `${played.san} is not it. Try again, or press Show me.`
   }
 
   // ---- Tactics ----
@@ -447,7 +543,7 @@ export function setUpPt(
           h('h4', {}, a.title),
           h('p', {}, a.text),
           h('div', { className: 'row' },
-            a.theme && h('button', { type: 'button', onclick: () => startTactic(a.theme!) }, `Practise: ${THEME_NAMES[a.theme] ?? a.theme}`),
+            a.theme && h('button', { type: 'button', onclick: () => openLesson(a.theme!) }, `Practise: ${THEME_NAMES[a.theme] ?? a.theme}`),
             opening && h('button', { type: 'button', onclick: () => learn(opening, a.opening!.side) }, 'Learn it'),
             opening && h('button', { type: 'button', onclick: () => openingPuzzles(opening.name, a.opening!.side) }, 'Opening puzzles')))
       })
@@ -460,7 +556,7 @@ export function setUpPt(
     const themes = Object.keys(THEME_NAMES).sort((a, b) => Number(recommended.has(b)) - Number(recommended.has(a)))
     $('pt-themes').replaceChildren(...themes.map((theme) => {
       const stats = profile.tactics[theme]
-      return h('li', { className: recommended.has(theme) ? 'best' : '' }, h('button', { type: 'button', onclick: () => startTactic(theme) },
+      return h('li', { className: recommended.has(theme) ? 'best' : '' }, h('button', { type: 'button', onclick: () => openLesson(theme) },
         h('strong', {}, recommended.has(theme) ? 'For you' : ''),
         h('span', {}, THEME_NAMES[theme]),
         h('small', {}, stats ? `${stats.solved} of ${stats.tried} solved first time` : 'Not tried yet')))
@@ -478,6 +574,9 @@ export function setUpPt(
   const warn = $<HTMLInputElement>('pt-warn')
   warn.checked = localStorage.getItem(WARN) !== 'off'
   warn.onchange = () => localStorage.setItem(WARN, warn.checked ? 'on' : 'off')
+  const talkBox = $<HTMLInputElement>('pt-talk')
+  talkBox.checked = localStorage.getItem(TALK) !== 'off'
+  talkBox.onchange = () => localStorage.setItem(TALK, talkBox.checked ? 'on' : 'off')
   $('pt-new').onclick = newGame
   $('pt-takeback').onclick = takeBack
   $('pt-hint').onclick = () => void hint()
@@ -493,6 +592,16 @@ export function setUpPt(
     show()
   }
   $('pt-tactic-hint').onclick = tacticHint
+  $('pt-tactic-lesson').onclick = () => tactic && openLesson(tactic.theme)
+  $('pt-lesson-show').onclick = lessonStep
+  $('pt-lesson-next').onclick = () => lesson && loadExample(lesson.theme, (lesson.index + 1) % LESSONS[lesson.theme].examples.length)
+  $('pt-lesson-start').onclick = () => lesson && void startTactic(lesson.theme)
+  $('pt-lesson-back').onclick = () => {
+    clearTimeout(lessonTimer)
+    lesson = undefined
+    setMode('game')
+    show()
+  }
   $('pt-tactic-next').onclick = () => tactic && void startTactic(tactic.theme)
   $('pt-tactic-back').onclick = () => {
     tactic = undefined

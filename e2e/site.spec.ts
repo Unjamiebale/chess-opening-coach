@@ -117,6 +117,14 @@ test('fits a phone screen', async ({ page }) => {
   await page.goto('./')
   await expect(page.locator('#app')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+  // All the tabs, ? included, fit on one row, even on the smallest iPhone SE.
+  for (const width of [320, 375]) {
+    await page.setViewportSize({ width, height: 640 })
+    const tops = await page.locator('nav button').evaluateAll((buttons) => buttons.map((b) => b.getBoundingClientRect().top))
+    expect(new Set(tops).size, `${width}px`).toBe(1)
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+  }
+  await page.setViewportSize({ width: 360, height: 740 })
   await page.screenshot({ path: 'test-results/phone.png' })
 })
 
@@ -243,6 +251,7 @@ test('works offline after the first visit', async ({ page, context }) => {
   await tap(page, 'pt-board', 'e2', 'e4')
   await expect(page.locator('#pt-status')).toHaveText('Your move.', { timeout: 20_000 })
   await page.locator('#pt-themes button', { hasText: 'Pins' }).click()
+  await page.locator('#pt-lesson-start').click()
   await expect(page.locator('#pt-tactic-status')).toContainText('find the best move', { timeout: 10_000 })
   await context.setOffline(false)
 })
@@ -351,6 +360,44 @@ test('finds the Spanish and the new pages', async ({ page }) => {
   await expect(page.locator('#theory')).toContainText('trap the bishop')
 })
 
+test('hides the moves in practice, folds cards and steps through variations', async ({ page }) => {
+  await page.goto('./')
+  await page.locator('#tab-learn').click()
+  await page.locator('#search').fill("King's Gambit")
+  await page.locator('#search-list button').first().click()
+  await expect(page.locator('#lesson-name')).toHaveText("King's Gambit")
+  await expect(page.locator('#lesson-moves')).toBeVisible()
+  await page.locator('#mode-practise').click()
+  await expect(page.locator('#lesson-moves')).toBeHidden()
+  await expect(page.locator('#theory')).toBeHidden()
+  await expect(page.locator('#practise-note')).toBeVisible()
+  await page.locator('#mode-study').click()
+  await expect(page.locator('#theory')).toBeVisible()
+
+  // Every named variation, one by one.
+  await expect(page.locator('#variations-title')).toHaveText("Variations of the King's Gambit")
+  await expect(page.locator('#variations-status')).toContainText('named variations')
+  await page.locator('#variation-next').click()
+  await expect(page.locator('#variations-status')).toContainText('Variation 1 of')
+  const first = await page.locator('#lesson-name').textContent()
+  await page.locator('#variation-next').click()
+  await expect(page.locator('#variations-status')).toContainText('Variation 2 of')
+  await expect(page.locator('#lesson-name')).not.toHaveText(first!)
+  await page.locator('#variation-prev').click()
+  await expect(page.locator('#lesson-name')).toHaveText(first!)
+  expect(await page.locator('#variations-list li').count()).toBeGreaterThan(100)
+
+  // The study page and the opening lists fold, and stay folded.
+  await page.locator('#theory summary').click()
+  await expect(page.locator('#theory .move-notes')).toBeHidden()
+  await page.locator('#fold-fun summary').click()
+  await expect(page.locator('#fun-list')).toBeHidden()
+  await page.reload()
+  await page.locator('#tab-learn').click()
+  await expect(page.locator('#fun-list')).toBeHidden()
+  await expect(page.locator('#library')).toBeVisible()
+})
+
 test('new fun traps are listed and explained', async ({ page }) => {
   await page.goto('./')
   await page.locator('#tab-learn').click()
@@ -372,6 +419,9 @@ test.describe('PT, the personal trainer', () => {
     await tap(page, 'pt-board', 'd1', 'g4')
     await expect(page.locator('#pt-say')).toContainText('Qg4 is a big mistake', { timeout: 20_000 })
     await expect(page.locator('#pt-status')).toHaveText('Your move.', { timeout: 20_000 })
+    // PT talks about its own move too, and the warning is not repeated.
+    await expect(page.locator('#pt-say')).toContainText('I play ')
+    await expect(page.locator('#pt-say')).not.toContainText('Ouch')
     await page.locator('#pt-takeback').click()
     await page.waitForTimeout(800)
     await expect(pieceOn(page, 'pt-board', 'd1')).toHaveCount(1)
@@ -387,6 +437,38 @@ test.describe('PT, the personal trainer', () => {
     expect(errors).toEqual([])
   })
 
+  test('can stay quiet during a game', async ({ page }) => {
+    await page.goto('./')
+    await page.locator('#tab-pt').click()
+    await page.locator('#pt-talk').uncheck()
+    await page.locator('#pt-new').click()
+    await tap(page, 'pt-board', 'e2', 'e4')
+    await expect(page.locator('#pt-status')).toHaveText('Your move.', { timeout: 20_000 })
+    await expect(page.locator('#pt-say')).not.toContainText('I play')
+    await page.reload()
+    await page.locator('#tab-pt').click()
+    await expect(page.locator('#pt-talk')).not.toBeChecked()
+  })
+
+  test('teaches a theme with examples before its puzzles', async ({ page }) => {
+    await page.goto('./')
+    await page.locator('#tab-pt').click()
+    await page.locator('#pt-themes button', { hasText: 'Forks' }).click()
+    await expect(page.locator('#pt-lesson-title')).toHaveText('Lesson: Forks')
+    await expect(page.locator('#pt-lesson-text')).toContainText('How to spot it')
+    await expect(page.locator('#pt-lesson-example')).toHaveText('Example 1 of 2')
+    await tap(page, 'pt-board', 'b5', 'd6')
+    await expect(page.locator('#pt-lesson-status')).toContainText('is not it')
+    await tap(page, 'pt-board', 'b5', 'c7')
+    await expect(page.locator('#pt-lesson-status')).toContainText('checks the king and attacks the rook')
+    await expect(page.locator('#pt-lesson-status')).toContainText('The king has to move', { timeout: 5000 })
+    await page.locator('#pt-lesson-show').click()
+    await expect(page.locator('#pt-lesson-status')).toContainText('Now the knight takes the rook')
+    await page.locator('#pt-lesson-next').click()
+    await expect(page.locator('#pt-lesson-example')).toHaveText('Example 2 of 2')
+    await expect(page.locator('#pt-lesson-status')).toContainText('Even a pawn can fork')
+  })
+
   test.describe('with a known puzzle', () => {
     // The offline cache would answer before the fake puzzle file could.
     test.use({ serviceWorkers: 'block' })
@@ -399,6 +481,7 @@ test.describe('PT, the personal trainer', () => {
       await page.goto('./')
       await page.locator('#tab-pt').click()
       await page.locator('#pt-themes button', { hasText: 'Forks' }).click()
+      await page.locator('#pt-lesson-start').click()
       await expect(page.locator('#pt-tactic-title')).toContainText('Forks')
       await expect(page.locator('#pt-tactic-status')).toContainText('find the best move for White')
       await tap(page, 'pt-board', 'd5', 'b4')

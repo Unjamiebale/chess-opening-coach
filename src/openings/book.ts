@@ -37,6 +37,21 @@ export class Book {
     return id === undefined ? undefined : this.openings[this.data.positions[id][1]]
   }
 
+  /**
+   * Every named variation that carries on from an opening's moves, one per name (its shortest
+   * move order), sorted by name so that sub-variations sit together.
+   */
+  variations(root: Opening): Opening[] {
+    const byName = new Map<string, Opening>()
+    for (const o of this.openings) {
+      if (o.name === root.name || o.moves.length <= root.moves.length) continue
+      if (!root.moves.every((san, i) => o.moves[i] === san)) continue
+      const known = byName.get(o.name)
+      if (!known || o.moves.length < known.moves.length) byName.set(o.name, o)
+    }
+    return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name))
+  }
+
   isKnown(fen: string): boolean {
     return this.ids.has(epd(fen))
   }

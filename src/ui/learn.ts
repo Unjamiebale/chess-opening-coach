@@ -21,6 +21,8 @@ export function setUpLearn(
   let wrong = 0
   let clean = true
   let timer: number | undefined
+  /** Studying an opening's variations one by one: index -1 is the opening itself. */
+  let tour: { root: Opening; list: Opening[]; index: number } | undefined
 
   const board = new Board($('learn-board'), (from, to, promotion) => {
     if (!opening) return
@@ -82,9 +84,7 @@ export function setUpLearn(
     wrong = 0
     clean = true
     clearTimeout(timer)
-    $('study-controls').hidden = mode !== 'study'
-    $('mode-study').ariaPressed = String(mode === 'study')
-    $('mode-practise').ariaPressed = String(mode === 'practise')
+    showMode()
     board.orient(side)
     if (mode === 'study') {
       show()
@@ -95,7 +95,21 @@ export function setUpLearn(
     }
   }
 
-  function open(chosen: Opening | FunLine, chosenSide?: 'w' | 'b'): void {
+  /** In practice the moves and the study page are hidden, so you play from memory. */
+  function showMode(): void {
+    $('study-controls').hidden = mode !== 'study'
+    $('mode-study').ariaPressed = String(mode === 'study')
+    $('mode-practise').ariaPressed = String(mode === 'practise')
+    $('view-learn').classList.toggle('practising', mode === 'practise')
+    $('practise-note').hidden = mode !== 'practise'
+  }
+
+  function open(chosen: Opening | FunLine, chosenSide?: 'w' | 'b', inTour = false): void {
+    if (!inTour) {
+      const list = 'side' in chosen ? [] : book.variations(chosen)
+      tour = list.length ? { root: chosen, list, index: -1 } : undefined
+      renderTourList()
+    }
     opening = chosen
     // By default you play whoever makes the last, defining move.
     // Otherwise you play the side that chooses this opening.
@@ -109,7 +123,35 @@ export function setUpLearn(
     start('study')
     // A line from the page's “play it against” list is learnt from the same side as the page.
     renderTheory(book, chosen, preview, (o) => open(o, side))
+    renderTour()
     $('lesson').scrollIntoView({ block: 'nearest' })
+  }
+
+  function renderTourList(): void {
+    $('variations').hidden = !tour
+    if (!tour) return
+    $('variations-title').textContent = `Variations of the ${tour.root.name}`
+    $('variations-count').textContent = `All ${tour.list.length} variations`
+    $('variations-list').replaceChildren(...tour.list.map((o, i) =>
+      h('li', {}, h('button', { type: 'button', onclick: () => goTo(i) },
+        h('strong', {}, o.eco), h('span', {}, o.name.replace(/^[^:]*: /, '')), h('small', {}, numbered(o.moves))))))
+  }
+
+  function renderTour(): void {
+    if (!tour) return
+    const { list, index } = tour
+    $('variations-status').textContent = index < 0
+      ? `${list.length} named variation${list.length === 1 ? '' : 's'}. Press Next variation to study them one by one.`
+      : `Variation ${index + 1} of ${list.length}`
+    $<HTMLButtonElement>('variation-prev').disabled = index < 0
+    $<HTMLButtonElement>('variation-next').disabled = index >= list.length - 1
+    $('variations-list').querySelectorAll('li').forEach((li, i) => li.classList.toggle('current', i === index))
+  }
+
+  function goTo(index: number): void {
+    if (!tour) return
+    tour.index = Math.max(-1, Math.min(index, tour.list.length - 1))
+    open(tour.index < 0 ? tour.root : tour.list[tour.index], side, true)
   }
 
   function step(by: number): void {
@@ -125,9 +167,7 @@ export function setUpLearn(
     if (!opening) return
     clearTimeout(timer)
     mode = 'study'
-    $('study-controls').hidden = false
-    $('mode-study').ariaPressed = 'true'
-    $('mode-practise').ariaPressed = 'false'
+    showMode()
     const game = new Chess()
     for (const san of moves) game.move(san)
     const inLine = moves.length <= opening.moves.length
@@ -213,6 +253,19 @@ export function setUpLearn(
     side = $<HTMLSelectElement>('lesson-side').value as 'w' | 'b'
     start(mode)
   }
+  $('variation-prev').onclick = () => tour && goTo(tour.index - 1)
+  $('variation-next').onclick = () => tour && goTo(tour.index + 1)
+  // Folded cards stay folded next time.
+  const FOLDED = 'coach.learn.folded'
+  const folded = new Set<string>(JSON.parse(localStorage.getItem(FOLDED) ?? '[]'))
+  document.querySelectorAll<HTMLDetailsElement>('#view-learn details.fold').forEach((card) => {
+    if (folded.has(card.id)) card.open = false
+    card.addEventListener('toggle', () => {
+      if (card.open) folded.delete(card.id)
+      else folded.add(card.id)
+      localStorage.setItem(FOLDED, JSON.stringify([...folded]))
+    })
+  })
   $('lesson-back').onclick = () => step(-1)
   $('lesson-next').onclick = () => step(1)
   $('lesson-puzzles').onclick = () => opening && practisePuzzles(opening.name, side)

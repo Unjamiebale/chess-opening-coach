@@ -7,6 +7,8 @@ const colour = (side: 'w' | 'b') => (side === 'w' ? 'White' : 'Black')
 const label = (ply: number, san: string) => `${Math.floor(ply / 2) + 1}${ply % 2 ? '…' : '.'} ${san}`
 
 /** Fills the theory page for an opening. */
+const STUDY = 'coach.learn.study'
+
 export function renderTheory(
   book: Book,
   opening: Opening,
@@ -58,5 +60,10 @@ export function renderTheory(
     !!theory && section('Watch out for', list(theory.watch)),
     ...(theory?.depth ?? []).map((d) => section(d.title, h('p', {}, d.text))),
   ]
-  page.replaceChildren(...parts.filter((part): part is Node | string => !!part))
+  // The study page can be folded away; it stays folded for the next opening too.
+  const [title, ...body] = parts.filter((part): part is Node | string => !!part)
+  const fold = h('details', { className: 'study', open: localStorage.getItem(STUDY) !== 'closed' },
+    h('summary', {}, title), ...body)
+  fold.addEventListener('toggle', () => localStorage.setItem(STUDY, fold.open ? 'open' : 'closed'))
+  page.replaceChildren(fold)
 }
