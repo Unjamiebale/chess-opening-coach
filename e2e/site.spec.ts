@@ -512,6 +512,35 @@ test.describe('PT, the personal trainer', () => {
       await expect(page.locator('#pt-tactic-status')).toContainText('Solved, with some help')
       await expect(page.locator('#pt-themes')).toContainText('0 of 1 solved first time')
     })
+
+    test('solves the daily puzzles and starts a streak', async ({ page }) => {
+      await page.route('**/tactics.json', (route) => route.fulfill({
+        json: { source: 'test', themes: ['fork'], puzzles: [
+          ['t1', 'r3k3/7p/8/3N4/8/8/8/4K3 b - - 0 1', 'h7h6 d5c7 e8d7 c7a8', 1200, [0]],
+          ['t2', 'r3k3/6p1/8/3N4/8/8/8/4K3 b - - 0 1', 'g7g6 d5c7 e8d7 c7a8', 900, [0]],
+        ] },
+      }))
+      await page.goto('./')
+      await page.locator('#tab-puzzles').click()
+      await expect(page.locator('#puzzles-daily')).toContainText('Streak: 0 days')
+      await page.locator('#puzzles-daily').getByRole('button', { name: 'Puzzle of the day' }).click()
+      await expect(page.locator('#view-pt')).toBeVisible()
+      await expect(page.locator('#pt-tactic-title')).toHaveText('Puzzle of the day · puzzle rated 1200')
+      await expect(page.locator('#pt-tactic-status')).toContainText('find the best move for White')
+      await tap(page, 'pt-board', 'd5', 'c7')
+      await expect(page.locator('#pt-tactic-status')).toContainText('Your move again')
+      await tap(page, 'pt-board', 'c7', 'a8')
+      await expect(page.locator('#pt-tactic-status')).toContainText(/Solved! Your puzzle rating is \d+ \(\+\d+\)\. Daily streak: 1 day\./)
+      await expect(page.locator('#pt-daily')).toContainText('Streak: 1 day (best 1)')
+      await expect(page.locator('#pt-daily').getByRole('button', { name: 'Puzzle of the day ✓' })).toBeVisible()
+
+      await page.locator('#pt-daily').getByRole('button', { name: 'PT’s puzzle for you' }).click()
+      await expect(page.locator('#pt-tactic-title')).toContainText('PT’s puzzle for you')
+      await expect(page.locator('#pt-tactic-title')).toContainText('rated 900')
+      // Trying the puzzle of the day again doesn't change the rating.
+      await page.locator('#pt-daily').getByRole('button', { name: 'Puzzle of the day ✓' }).click()
+      await expect(page.locator('#pt-tactic-title')).toContainText('already tried today')
+    })
   })
 
   test('reviews online games and gives advice', async ({ page }) => {

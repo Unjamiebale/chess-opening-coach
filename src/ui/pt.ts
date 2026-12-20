@@ -5,6 +5,7 @@ import { describeMistake, explainCause, finalScore, forWhite, materialLead, revi
 import { pickTactic, solves, THEME_NAMES, toTactics, type Tactic, type TacticsData } from '../coach/tactics'
 import { exampleStart, LESSONS } from '../coach/lessons'
 import { newTalk, talkAboutMyMove, talkAboutYourMove, type TalkState } from '../coach/talk'
+import { dayOf, finish as finishDaily, firstTry, loadDaily, ptPuzzle, saveDaily, universalPuzzle, weakTheme, type Daily } from '../coach/daily'
 import { resultFor, saveToHistory } from '../coach/history'
 import { chessComGames, lichessGames, type ImportedGame } from '../import/games'
 import type { Book, Opening } from '../openings/book'
@@ -31,6 +32,8 @@ export function setUpPt(
   book: Book,
   learn: (opening: Opening, side: 'w' | 'b') => void,
   openingPuzzles: (name: string, side: 'w' | 'b') => void,
+  /** Brings the PT tab to the front (for the daily puzzles card in the Puzzles tab). */
+  focus: () => void = () => {},
 ) {
   const engine = new Engine()
   const profile = loadProfile()
@@ -51,7 +54,7 @@ export function setUpPt(
   // The game being reviewed, and the puzzle being solved.
   let reviewed: Reviewed | undefined
   let tactics: Tactic[] | undefined
-  let tactic: { t: Tactic; step: number; theme: string; recorded: boolean; game: Chess } | undefined
+  let tactic: { t: Tactic; step: number; theme: string; recorded: boolean; game: Chess; daily?: Daily } | undefined
 
   const board = new Board($('pt-board'), (from, to, promotion) => {
     const uci = from + to + (promotion ?? '')
@@ -464,7 +467,7 @@ export function setUpPt(
     return tactics
   }
 
-  async function startTactic(theme: string): Promise<void> {
+  async function startTactic(theme: string, chosen?: Tactic, daily?: Daily): Promise<void> {
     let all: Tactic[]
     try {
       all = await loadTactics()
@@ -472,12 +475,15 @@ export function setUpPt(
       say(error instanceof Error ? error.message : 'The puzzles could not be loaded.')
       return
     }
-    const t = pickTactic(all, theme, profile.puzzleRating, profile.seen)
+    const t = chosen ?? pickTactic(all, theme, profile.puzzleRating, profile.seen)
     if (!t) return
     const game = new Chess(t.fen)
-    tactic = { t, step: 0, theme, recorded: false, game }
+    // A daily puzzle counts for your rating only the first time you try it.
+    const tried = daily ? !!loadDaily(dayOf(new Date()))[daily] : false
+    tactic = { t, step: 0, theme, recorded: tried, game, daily }
     setMode('tactic')
-    $('pt-tactic-title').textContent = `${THEME_NAMES[theme] ?? theme} · puzzle rated ${t.rating}`
+    const name = daily === 'universal' ? 'Puzzle of the day' : daily === 'pt' ? `PT’s puzzle for you: ${THEME_NAMES[theme] ?? theme}` : THEME_NAMES[theme] ?? theme
+    $('pt-tactic-title').textContent = `${name} · puzzle rated ${t.rating}${tried ? ' · already tried today' : ''}`
     board.orient(game.turn() === 'w' ? 'b' : 'w')
     show()
     $('pt-tactic-status').textContent = 'Watch your opponent’s move…'
@@ -499,6 +505,11 @@ export function setUpPt(
   function recordTactic(solved: boolean): void {
     if (!tactic || tactic.recorded) return
     tactic.recorded = true
+    if (tactic.daily) {
+      const state = loadDaily(dayOf(new Date()))
+      firstTry(state, tactic.daily, solved)
+      saveDaily(state)
+    }
     const stats = (profile.tactics[tactic.theme] ??= { tried: 0, solved: 0 })
     stats.tried++
     if (solved) stats.solved++
@@ -518,8 +529,20 @@ export function setUpPt(
     playTactic(uci)
     if (tactic.step >= tactic.t.moves.length || tactic.game.isCheckmate()) {
       const clean = !tactic.recorded
+      const before = profile.puzzleRating
       recordTactic(true)
-      $('pt-tactic-status').textContent = clean ? `Solved! Your tactics rating is ${profile.puzzleRating}.` : 'Solved, with some help. It will come up again later.'
+      let streak = ''
+      if (tactic.daily) {
+        const state = loadDaily(dayOf(new Date()))
+        finishDaily(state, tactic.daily)
+        saveDaily(state)
+        renderDaily()
+        streak = ` Daily streak: ${state.streak} day${state.streak === 1 ? '' : 's'}.`
+      }
+      const change = profile.puzzleRating - before
+      $('pt-tactic-status').textContent = clean
+        ? `Solved! Your puzzle rating is ${profile.puzzleRating} (${change >= 0 ? '+' : ''}${change}).${streak}`
+        : tactic.daily ? `Solved.${streak}` : 'Solved, with some help. It will come up again later.'
       return
     }
     $('pt-tactic-status').textContent = 'Correct. Keep going.'
@@ -602,7 +625,7 @@ export function setUpPt(
     $('pt-level-row').hidden = profile.started
     const played = profile.games.length
     $('pt-rating').textContent = played
-      ? `Your playing level: about ${profile.rating}. Tactics rating: ${profile.puzzleRating}. ${record(profile)}`
+      ? `Your playing level: about ${profile.rating}. Puzzle rating: ${profile.puzzleRating}. ${record(profile)}`
       : `PT will play at about ${profile.rating}. It gets stronger when you win and easier when you lose.`
     const advice = advise(profile)
     $('pt-advice').replaceChildren(...(advice.length
@@ -618,6 +641,56 @@ export function setUpPt(
       })
       : [h('p', { className: 'muted' }, 'Play a game against PT, or review your online games, and PT will tell you what to work on.')]))
     renderThemes()
+    renderDaily()
+  }
+
+  // ---- Daily puzzles ----
+
+  async function startDaily(which: Daily): Promise<void> {
+    let all: Tactic[]
+    try {
+      all = await loadTactics()
+    } catch (error) {
+      say(error instanceof Error ? error.message : 'The puzzles could not be loaded.')
+      return
+    }
+    const day = dayOf(new Date())
+    const state = loadDaily(day)
+    if (which === 'universal') {
+      const t = universalPuzzle(all, day)
+      if (t) void startTactic(t.themes[0] ?? 'fork', t, 'universal')
+      return
+    }
+    // PT's pick is kept for the day, so it doesn't change as your rating moves.
+    let t = state.ptId ? all.find((x) => x.id === state.ptId) : undefined
+    const theme = weakTheme(advise(profile).find((a) => a.theme)?.theme, profile.tactics, day)
+    t ??= ptPuzzle(all, day, theme, profile.puzzleRating, profile.seen)
+    if (!t) return
+    state.ptId = t.id
+    saveDaily(state)
+    void startTactic(t.themes.includes(theme) ? theme : t.themes[0] ?? theme, t, 'pt')
+  }
+
+  /** The daily puzzles card, in the PT tab and in the Puzzles tab. */
+  function renderDaily(): void {
+    const state = loadDaily(dayOf(new Date()))
+    const mark = (which: Daily) => (state.done.includes(which) ? ' ✓' : '')
+    for (const id of ['pt-daily', 'puzzles-daily']) {
+      const inPuzzles = id === 'puzzles-daily'
+      const open = (which: Daily) => () => {
+        if (inPuzzles) focus()
+        void startDaily(which)
+      }
+      $(id).replaceChildren(
+        h('p', {}, `Streak: ${state.streak} day${state.streak === 1 ? '' : 's'} (best ${state.best}). Puzzle rating: ${profile.puzzleRating}.`),
+        h('div', { className: 'row' },
+          h('button', { type: 'button', className: state.done.includes('universal') ? '' : 'primary', onclick: open('universal') }, `Puzzle of the day${mark('universal')}`),
+          h('button', { type: 'button', className: state.done.includes('pt') ? '' : 'primary', onclick: open('pt') }, `PT’s puzzle for you${mark('pt')}`)),
+        h('p', { className: 'muted' }, state.done.length === 2
+          ? 'Both done today. Come back tomorrow to keep your streak going.'
+          : 'The puzzle of the day is the same for everyone. PT’s puzzle is picked for what you need to practise. Solve either one each day to keep your streak.'),
+      )
+    }
   }
 
   function renderThemes(): void {

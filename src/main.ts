@@ -53,6 +53,10 @@ async function start(): Promise<void> {
       select('puzzles')
       puzzles.practise(name, side)
     },
+    () => {
+      select('pt')
+      pt.activate()
+    },
   )
 
   const online = setUpOnline({
