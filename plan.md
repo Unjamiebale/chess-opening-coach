@@ -114,7 +114,7 @@ Node.js is not installed in the sandbox. Install it with `sudo apt-get install n
 - None at present.
 
 ## Still to check
-- Online play: deploy server/ to Cloudflare and set its address (see server/README.md); then try a real game between two phones.
+- Online play: the server is deployed at https://chess-coach-online.unjamiebale.workers.dev; try a real game between two phones.
 - PT on a real iPhone SE: engine speed, and that it loads in the home-screen app (needs iOS 16+).
 
 - Real Lichess sign-in, level statistics and game import (tests use fakes).

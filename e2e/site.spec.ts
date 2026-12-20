@@ -470,11 +470,11 @@ test.describe('PT, the personal trainer', () => {
     await expect(page.locator('#pt-lesson-status')).toContainText('Even a pawn can fork')
   })
 
-  test('says online play is off until its server is set up', async ({ page }) => {
+  test('shows online play, which uses the deployed server', async ({ page }) => {
     await page.goto('./')
     await page.locator('#tab-pt').click()
-    await expect(page.locator('#online-off')).toBeVisible()
-    await expect(page.locator('#online-setup')).toBeHidden()
+    await expect(page.locator('#online-setup')).toBeVisible()
+    await expect(page.locator('#online-off')).toBeHidden()
   })
 
   test.describe('with a known puzzle', () => {

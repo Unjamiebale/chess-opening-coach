@@ -2,7 +2,7 @@
 import type { GameIn, GameOut, GameState, LobbyIn, LobbyOut, RoomInfo, Seat, TimeControl } from './protocol'
 
 /** The server, set after deploying server/ (see server/README.md). Empty means online play is off. */
-export const ONLINE_SERVER = ''
+export const ONLINE_SERVER = 'https://chess-coach-online.unjamiebale.workers.dev'
 
 /** A local test server can be set in this browser only, for development. */
 export const serverUrl = (): string => (localStorage.getItem('coach.online.server') || ONLINE_SERVER).replace(/\/$/, '')
