@@ -9,12 +9,13 @@ import { chessComGames, lichessGames, type ImportedGame } from '../import/games'
 import type { Book, Opening } from '../openings/book'
 import { Board } from './board'
 import { $, h } from './dom'
+import { setUpOnline } from './online'
 
 const CURRENT = 'coach.pt.current'
 const WARN = 'coach.pt.warn'
 const TALK = 'coach.pt.talk'
 
-type Mode = 'game' | 'review' | 'tactic' | 'lesson'
+type Mode = 'game' | 'review' | 'tactic' | 'lesson' | 'online'
 interface Reviewed { review: GameReview; moves: string[]; evals: PositionEval[]; title: string }
 
 const colour = (side: 'w' | 'b') => (side === 'w' ? 'White' : 'Black')
@@ -57,7 +58,23 @@ export function setUpPt(
     if (mode === 'game') playerMove(uci)
     else if (mode === 'tactic') tacticMove(uci)
     else if (mode === 'lesson') lessonMove(uci)
+    else if (mode === 'online') online.move(uci)
     else show()
+  })
+
+  const online = setUpOnline({
+    board,
+    engine,
+    rating: () => profile.rating,
+    enter: () => {
+      setMode('online')
+      $('pt-board').scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    },
+    leave: () => {
+      setMode('game')
+      show()
+    },
+    finished: (gameMoves, side, score, opponent, title) => void reviewLive(gameMoves, side, score, opponent, title),
   })
 
   const status = (text: string) => ($('pt-status').textContent = text)
@@ -69,6 +86,7 @@ export function setUpPt(
     $('pt-review').hidden = next !== 'review'
     $('pt-tactic').hidden = next !== 'tactic'
     $('pt-lesson').hidden = next !== 'lesson'
+    $('pt-online').hidden = next !== 'online'
   }
 
   function show(): void {
@@ -81,6 +99,8 @@ export function setUpPt(
       $<HTMLButtonElement>('pt-hint').disabled = over || busy
     } else if (mode === 'tactic' && tactic) {
       board.show(tactic.game.fen(), tactic.game.history({ verbose: true }).at(-1))
+    } else if (mode === 'online') {
+      online.show()
     } else if (mode === 'lesson' && lesson) {
       board.show(lesson.game.fen(), lesson.game.history({ verbose: true }).at(-1), lesson.game)
     }
@@ -260,7 +280,7 @@ export function setUpPt(
       const before = profile.rating
       const played = profile.games.filter((g) => g.source === 'pt').length
       // A crushing win or loss moves the rating more; a narrow one less.
-      const margin = score === 0.5 ? 1 : decisiveMargin(review, all, game, score === 1)
+      const margin = score === 0.5 ? 1 : decisiveMargin(moves, color, review, all, game, score === 1)
       profile.rating = ratingAfter(profile.rating, profile.rating, score, played, margin)
       addGame(profile, summarise(review, `pt-${Date.now()}`, 'pt', score))
       saveProfile(profile)
@@ -273,17 +293,57 @@ export function setUpPt(
     }
   }
 
-  /** How one-sided a decisive game against PT was. */
-  function decisiveMargin(yours: GameReview, all: PositionEval[], end: Chess, won: boolean): number {
-    const theirs = reviewGame(moves, all, color === 'w' ? 'b' : 'w')
+  /** How one-sided a decisive game was. */
+  function decisiveMargin(gameMoves: string[], side: 'w' | 'b', yours: GameReview, all: PositionEval[], end: Chess, won: boolean): number {
+    const theirs = reviewGame(gameMoves, all, side === 'w' ? 'b' : 'w')
     const blunders = (r: GameReview) => r.moves.filter((m) => m.kind === 'blunder').length
-    const winner = won ? color : color === 'w' ? 'b' : 'w'
+    const winner = won ? side : side === 'w' ? 'b' : 'w'
     return marginOf({
       winnerAccuracy: (won ? yours : theirs).accuracy,
       loserBlunders: blunders(won ? theirs : yours),
       materialLead: materialLead(end, winner),
-      moves: Math.ceil(moves.length / 2),
+      moves: Math.ceil(gameMoves.length / 2),
     })
+  }
+
+  /** Engine scores for every position of a game, for a review. */
+  async function evaluateAll(gameMoves: string[], progress: (ply: number) => void): Promise<PositionEval[]> {
+    const all: PositionEval[] = []
+    const position = new Chess()
+    for (let ply = 0; ply <= gameMoves.length; ply++) {
+      progress(ply)
+      if (position.isGameOver()) all.push({ score: finalScore(position) })
+      else {
+        const result = await engine.search(position.fen(), { movetime: 100 })
+        const line = result.lines[0] ?? {}
+        all.push({ score: forWhite({ cp: line.cp, mate: line.mate }, position.turn()), best: result.best })
+      }
+      if (ply < gameMoves.length) position.move(gameMoves[ply])
+    }
+    return all
+  }
+
+  /** After an online game: PT reviews it, and the result changes your rating. */
+  async function reviewLive(gameMoves: string[], side: 'w' | 'b', score: number, opponent: number, title: string): Promise<void> {
+    const say = (text: string) => ($('online-status').textContent = text)
+    try {
+      const all = await evaluateAll(gameMoves, (ply) => say(`${title} PT is reviewing the game: move ${Math.floor(ply / 2) + 1} of ${Math.ceil(gameMoves.length / 2)}…`))
+      const review = reviewGame(gameMoves, all, side, book)
+      const end = replay(gameMoves)
+      const margin = score === 0.5 ? 1 : decisiveMargin(gameMoves, side, review, all, end, score === 1)
+      const before = profile.rating
+      const played = profile.games.filter((g) => g.source === 'pt' || g.source === 'online').length
+      profile.rating = ratingAfter(profile.rating, opponent, score, played, margin)
+      addGame(profile, summarise(review, `online-${Date.now()}`, 'online', score))
+      saveProfile(profile)
+      const change = profile.rating - before
+      const why = score === 0.5 ? '' : ` ${marginWords(margin, score === 1)}`
+      say(`${title} Your rating is now about ${profile.rating}.`)
+      showReview({ review, moves: gameMoves, evals: all, title: `${title} Your rating is now about ${profile.rating} (${change >= 0 ? '+' : ''}${change}).${why}` })
+      renderReport()
+    } catch (error) {
+      say(error instanceof Error ? `${title} ${error.message}` : title)
+    }
   }
 
   // ---- Reviewing a game ----
@@ -642,6 +702,7 @@ export function setUpPt(
   status(over ? 'Press New game to play PT.' : 'Your game is ready to continue.')
   renderReport()
   show()
+  online.resume()
 
   let woken = false
   return {

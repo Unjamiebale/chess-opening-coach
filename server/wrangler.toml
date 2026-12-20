@@ -1,0 +1,21 @@
+# Cloudflare Workers settings for the online game server. See README.md for how to deploy.
+name = "chess-coach-online"
+main = "src/index.ts"
+compatibility_date = "2025-09-01"
+
+[vars]
+# The sites allowed to use the server: the live site and local test servers.
+ALLOWED_ORIGINS = "https://unjamiebale.github.io,http://localhost:4173,http://localhost:5173"
+
+[[durable_objects.bindings]]
+name = "LOBBY"
+class_name = "Lobby"
+
+[[durable_objects.bindings]]
+name = "GAME"
+class_name = "Game"
+
+# SQLite-backed Durable Objects work on Cloudflare's free plan.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Lobby", "Game"]

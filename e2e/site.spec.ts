@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Browser, type Page } from '@playwright/test'
+import { ONLINE_SERVER_INSTALLED } from '../playwright.config'
 
 test.beforeEach(async ({ page }) => {
   // The first-visit tutorial is tested on its own; elsewhere it is marked as seen.
@@ -469,6 +470,13 @@ test.describe('PT, the personal trainer', () => {
     await expect(page.locator('#pt-lesson-status')).toContainText('Even a pawn can fork')
   })
 
+  test('says online play is off until its server is set up', async ({ page }) => {
+    await page.goto('./')
+    await page.locator('#tab-pt').click()
+    await expect(page.locator('#online-off')).toBeVisible()
+    await expect(page.locator('#online-setup')).toBeHidden()
+  })
+
   test.describe('with a known puzzle', () => {
     // The offline cache would answer before the fake puzzle file could.
     test.use({ serviceWorkers: 'block' })
@@ -509,5 +517,97 @@ test.describe('PT, the personal trainer', () => {
     await expect(page.locator('#pt-mistakes')).toContainText('Qg4')
     await page.locator('#pt-mistakes button').first().click()
     await expect(page.locator('#pt-review-move')).toContainText('Better was')
+  })
+})
+
+test.describe('online play against another person', () => {
+  test.skip(!ONLINE_SERVER_INSTALLED, 'needs the game server in server/ to be installed')
+  test.describe.configure({ timeout: 120_000 })
+
+  /** A second person, in their own browser, using the local game server. */
+  async function player(browser: Browser): Promise<Page> {
+    const context = await browser.newContext()
+    const page = await context.newPage()
+    await page.addInitScript(() => {
+      localStorage.setItem('coach.tour.done', '1')
+      localStorage.setItem('coach.online.server', 'http://127.0.0.1:8787')
+    })
+    page.on('dialog', (dialog) => void dialog.accept())
+    await page.goto('./')
+    await page.locator('#tab-pt').click()
+    return page
+  }
+
+  /** Who plays White, from the status line. */
+  async function whiteAndBlack(a: Page, b: Page): Promise<[Page, Page]> {
+    await expect(a.locator('#pt-online')).toBeVisible({ timeout: 15_000 })
+    await expect(b.locator('#pt-online')).toBeVisible({ timeout: 15_000 })
+    await expect(a.locator('#online-status')).toContainText(/move/)
+    // The page scrolls smoothly up to the board; let it finish before tapping squares.
+    for (const page of [a, b]) {
+      await expect.poll(async () => {
+        const before = await page.evaluate(() => scrollY)
+        await page.waitForTimeout(150)
+        return before === (await page.evaluate(() => scrollY))
+      }).toBe(true)
+    }
+    return (await a.locator('#online-status').textContent())!.startsWith('Your move') ? [a, b] : [b, a]
+  }
+
+  test('plays a private room game with PT helpers, ending in an agreed draw', async ({ browser }) => {
+    const host = await player(browser)
+    const friend = await player(browser)
+    await expect(host.locator('#online-setup')).toBeVisible()
+    await host.locator('#room-create').click()
+    await expect(host.locator('#room-code-box')).toBeVisible()
+    const code = (await host.locator('#room-code').textContent())!
+    expect(code).toMatch(/^[A-Z2-9]{6}$/)
+
+    await friend.locator('#room-join-code').fill(code.toLowerCase())
+    await friend.locator('#room-join').click()
+    await expect(friend.locator('#room-info')).toContainText('PT helpers on')
+    await friend.locator('#room-join-confirm').click()
+
+    const [white, black] = await whiteAndBlack(host, friend)
+    await expect(white.locator('#online-clock-you')).toHaveText('You 10:00')
+    await expect(white.locator('#online-info')).toContainText('PT helpers on')
+    await tap(white, 'pt-board', 'e2', 'e4')
+    await expect(pieceOn(black, 'pt-board', 'e4')).toHaveCount(1, { timeout: 10_000 })
+    await expect(black.locator('#online-status')).toHaveText(/Your move/)
+    await tap(black, 'pt-board', 'e7', 'e5')
+    await expect(white.locator('#online-status')).toHaveText('Your move.', { timeout: 10_000 })
+
+    // The helper suggests a move, and counts down the hints.
+    await white.locator('#online-hint').click()
+    await expect(white.locator('#online-say')).toContainText('suggests', { timeout: 20_000 })
+    await expect(white.locator('#online-hint')).toHaveText('Ask PT (2 left)')
+
+    await white.locator('#online-draw').click()
+    await expect(black.locator('#online-draw')).toHaveText('Accept draw')
+    await black.locator('#online-draw').click()
+    await expect(white.locator('#pt-review')).toBeVisible({ timeout: 60_000 })
+    await expect(white.locator('#pt-review-summary')).toContainText('Online game: Draw by agreement.')
+    await expect(black.locator('#pt-review-summary')).toContainText('Your rating is now about', { timeout: 60_000 })
+  })
+
+  test('finds a match with helpers off and plays it to a resignation', async ({ browser }) => {
+    const a = await player(browser)
+    const b = await player(browser)
+    for (const page of [a, b]) {
+      await page.locator('#online-time').selectOption('3+2')
+      await page.locator('#online-helpers').uncheck()
+      await page.locator('#online-find').click()
+    }
+    const [white, black] = await whiteAndBlack(a, b)
+    await expect(white.locator('#online-hint')).toBeHidden()
+    await expect(white.locator('#online-clock-opp')).toHaveText('Opponent 3:00')
+    await tap(white, 'pt-board', 'd2', 'd4')
+    await expect(black.locator('#online-status')).toHaveText(/Your move/, { timeout: 10_000 })
+    await tap(black, 'pt-board', 'd7', 'd5')
+    await expect(white.locator('#online-status')).toHaveText('Your move.', { timeout: 10_000 })
+    await black.locator('#online-resign').click()
+    await expect(white.locator('#online-status')).toContainText('You won by resignation.', { timeout: 10_000 })
+    await expect(black.locator('#online-status')).toContainText('You lost by resignation.')
+    await expect(white.locator('#pt-review-summary')).toContainText(/Your rating is now about \d+ \(\+/, { timeout: 60_000 })
   })
 })

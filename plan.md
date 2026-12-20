@@ -98,6 +98,9 @@ Node.js is not installed in the sandbox. Install it with `sudo apt-get install n
 - Learn page: an opening library of all theory pages, 20 more families (66 in all) and 7 more fun lines (20 in all).
 - 50 more theory families (116 in all) and 25 more fun lines (46 in all), in groups: quick mates, gambits and traps, famous games, just for laughs. The Ruy Lopez page is titled "Spanish Opening (Ruy Lopez)".
 - Learn: practice hides the moves and the study page; the study page and the opening lists fold away (and stay folded); every opening has a "Variations" card that steps through all its named variations with Next and Previous (336 for the Sicilian, 177 for the King's Gambit, 255 for the Queen's Gambit). Variations without a hand-written page get automatic move notes.
+- Online play (PT tab, "Play online"): matchmaking near your PT rating (the allowed gap widens from 100 to 400 the longer you wait), private rooms with a 6-character code, time controls 3+2, 5+3, 10+5, 15+10 or unlimited, draw offers, resigning, claiming the win if the opponent is gone for a minute. PT reviews every finished game, and the result changes your PT rating (with the margin rule).
+- PT helpers in online games: both players get 3 hints from a PT 300 below their own rating. A setting turns helpers off, and then you are only paired with players who also have them off; a private room's creator can switch them off for that room. Secret one-sided help is not offered: it would be cheating against an opponent who doesn't know.
+- The online server is in server/ (Cloudflare Workers with Durable Objects, free plan), deployed by the owner with wrangler. Until its address is set in src/online/client.ts, the site says online play is not switched on.
 - PT rating: a crushing win or loss changes it up to 1.5 times as much, a close one 0.75 times. The margin averages the winner's accuracy, the loser's blunders, the material lead at the end and how quickly it was over.
 - PT talks during games, in text (no voice, as decided): it names the opening, says when the book ends, comments on your mistakes and good moves, castling and captures, says when someone is clearly better, and explains its own moves. A switch turns it off.
 - Every PT tactics theme opens with a lesson first: the idea, how to spot it, and two worked examples to try on the board, then puzzles.
@@ -111,7 +114,7 @@ Node.js is not installed in the sandbox. Install it with `sudo apt-get install n
 - None at present.
 
 ## Still to check
-
+- Online play: deploy server/ to Cloudflare and set its address (see server/README.md); then try a real game between two phones.
 - PT on a real iPhone SE: engine speed, and that it loads in the home-screen app (needs iOS 16+).
 
 - Real Lichess sign-in, level statistics and game import (tests use fakes).

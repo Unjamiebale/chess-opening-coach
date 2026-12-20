@@ -1,6 +1,6 @@
 # Chess Opening Coach
 
-A free website that names the opening in a chess game, shows other openings you could play and how your opponent can counter, and lets you practise any opening, with puzzles on the ones you choose. PT, the personal trainer, plays you at your level, reviews your games and recommends tactics and openings to work on.
+A free website that names the opening in a chess game, shows other openings you could play and how your opponent can counter, and lets you practise any opening, with puzzles on the ones you choose. PT, the personal trainer, plays you at your level, reviews your games and recommends tactics and openings to work on. You can also play other people online, by matchmaking or in a private room (the server is in [server/](server/README.md)).
 
 **Site:** https://unjamiebale.github.io/chess-opening-coach/
 

@@ -17,6 +17,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      # The online-play tests run the game server locally.
+      - run: npm ci --prefix server
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - if: failure()

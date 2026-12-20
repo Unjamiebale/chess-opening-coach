@@ -4,7 +4,7 @@ import type { Cause, GameReview, Phase } from './review'
 export interface GameSummary {
   key: string
   date: number
-  source: 'pt' | 'lichess' | 'chess.com'
+  source: 'pt' | 'online' | 'lichess' | 'chess.com'
   color: 'w' | 'b'
   /** 1 win, 0.5 draw, 0 loss, from your side. */
   score: number

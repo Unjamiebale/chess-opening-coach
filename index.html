@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://lichess.org https://explorer.lichess.org https://api.chess.com; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://lichess.org https://explorer.lichess.org https://api.chess.com https://*.workers.dev wss://*.workers.dev http://localhost:8787 ws://localhost:8787 http://127.0.0.1:8787 ws://127.0.0.1:8787; base-uri 'none'">
   <meta name="description" content="Name chess openings, find counters and practise any line.">
   <title>Chess Opening Coach</title>
   <link rel="manifest" href="./manifest.webmanifest">
@@ -183,6 +183,21 @@
           </div>
           <ul id="pt-mistakes" class="choices"></ul>
         </div>
+        <div id="pt-online" class="card" hidden>
+          <p class="clocks"><span id="online-clock-opp"></span><span id="online-clock-you"></span></p>
+          <p id="online-opponent"></p>
+          <p id="online-info" class="muted"></p>
+          <p id="online-status" role="status"></p>
+          <p id="online-connection" class="muted" role="status"></p>
+          <p id="online-say" class="coach-say" aria-live="polite"></p>
+          <div class="row">
+            <button type="button" id="online-hint">Ask PT</button>
+            <button type="button" id="online-draw">Offer draw</button>
+            <button type="button" id="online-resign">Resign</button>
+            <button type="button" id="online-claim" hidden>Claim the win</button>
+            <button type="button" id="online-leave" hidden>Back to PT</button>
+          </div>
+        </div>
         <div id="pt-lesson" class="card" hidden>
           <h3 id="pt-lesson-title"></h3>
           <div id="pt-lesson-text"></div>
@@ -219,6 +234,34 @@
           <h3>Tactics practice</h3>
           <p class="muted">Each theme starts with a short lesson and examples, then puzzles near your rating from the free Lichess puzzle collection. They work offline.</p>
           <ul id="pt-themes" class="choices"></ul>
+        </div>
+        <div class="card" id="online-card">
+          <h3>Play online</h3>
+          <p id="online-off" class="muted" hidden>Online play is not switched on yet.</p>
+          <div id="online-setup">
+            <p class="muted">Play a real person near your PT rating. Only Chess Opening Coach players, no accounts or names.</p>
+            <div class="row">
+              <label>Time <select id="online-time"></select></label>
+            </div>
+            <label class="check"><input type="checkbox" id="online-helpers" checked> PT helpers on: each player gets 3 hints from a PT weaker than them. Turn off to be paired only with players who also play without help.</label>
+            <div class="row">
+              <button type="button" id="online-find">Find a match</button>
+              <button type="button" id="online-cancel" hidden>Stop searching</button>
+            </div>
+            <h4>Private room</h4>
+            <p class="muted">Make a room and send its code to a friend, or type a friend’s code to join.</p>
+            <label class="check"><input type="checkbox" id="room-helpers" checked> PT helpers on in my room</label>
+            <div class="row"><button type="button" id="room-create">Create a private room</button></div>
+            <p id="room-code-box" hidden>Room code: <strong id="room-code" class="room-code"></strong> <button type="button" id="room-copy">Copy</button><br>Send this code to your friend. The game starts when they join.</p>
+            <div class="row">
+              <input id="room-join-code" aria-label="Room code" placeholder="Room code" maxlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false">
+              <button type="button" id="room-join">Join</button>
+            </div>
+            <p id="room-info"></p>
+            <button type="button" id="room-join-confirm" hidden>Join this room</button>
+            <p id="online-lobby-status" role="status"></p>
+          </div>
+          <p class="muted">Fair play: PT helpers are only for games here, where both players know about them. Never use PT in games on Lichess or Chess.com.</p>
         </div>
         <div class="card">
           <h3>Review my online games</h3>
