@@ -438,6 +438,15 @@ test.describe('PT, the personal trainer', () => {
     await expect(page.locator('#pt-review-summary')).toContainText(/You resigned\. Your rating is now about 8[5-9]\d \(-/)
     await expect(page.locator('#pt-review-summary')).toContainText('Accuracy')
     await expect(page.locator('#pt-rating')).toContainText('Last 1 game: 0 won, 0 drawn, 1 lost')
+
+    // The game is in My games, to copy as PGN or replay on the Board tab.
+    const saved = page.locator('#history-list li').first()
+    await expect(saved).toContainText(/Lost against PT \(\d+\) by resignation as White/)
+    await saved.getByRole('button', { name: 'Copy PGN' }).click()
+    await expect(page.locator('#history-status')).toContainText(/PGN copied|Copy the PGN below/)
+    await saved.getByRole('button', { name: 'Replay' }).click()
+    await expect(page.locator('#view-play')).toBeVisible()
+    await expect(pieceOn(page, 'play-board', 'd5')).toHaveCount(1)
     expect(errors).toEqual([])
   })
 
@@ -634,6 +643,7 @@ test.describe('online play against another person', () => {
     await expect(white.locator('#chat-form')).toBeHidden()
     await white.getByRole('button', { name: 'Good game!' }).click()
     await expect(black.locator('#chat-log')).toContainText('Opponent: Good game!')
+    await expect(white.locator('#history-list li').first()).toContainText(/Won against an online player \(\d+\) by resignation/)
     await expect(white.locator('#online-status')).toContainText('Your rating is now about')
   })
 })

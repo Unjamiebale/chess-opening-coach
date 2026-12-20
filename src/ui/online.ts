@@ -2,6 +2,7 @@
 // with clocks and (when both players have them on) a few hints each from a PT weaker than you.
 import { Chess } from 'chess.js'
 import { fromUci, moveForRating, type Engine } from '../coach/engine'
+import { saveToHistory } from '../coach/history'
 import { connectGame, createRoom, joinRoom, roomInfo, seek, serverUrl } from '../online/client'
 import { AWAY_MS, cleanChat, HELPER_BELOW, HINTS_PER_GAME, isRoomCode, QUICK_CHAT, TIME_CONTROLS, type ChatMessage, type Color, type GameIn, type GameState, type Reason, type Seat, type TimeControl } from '../online/protocol'
 import { Board } from './board'
@@ -316,7 +317,11 @@ export function setUpOnline(deps: {
     // The connection stays open until you go back to the lobby, so you can still say “Good game!”.
     if (reviewed) return
     reviewed = true
-    if (score === undefined || s.moves.length < 2) return
+    if (score === undefined || s.moves.length < 2 || !s.result || s.result === 'aborted') return
+    saveToHistory({
+      id: `online-${seat?.game}-${Date.now()}`, date: Date.now(), kind: 'online', color: s.you, result: s.result,
+      how: s.reason ? REASONS[s.reason] : '', you: deps.rating(), opponent: opponentOf(s).rating, moves: [...s.moves], time: s.time,
+    })
     deps.review(s.moves, s.you, score, opponentOf(s).rating, `Online game: ${text}`, status).then(
       (summary) => {
         status(summary)

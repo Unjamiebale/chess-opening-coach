@@ -1,6 +1,7 @@
 import { finishSignIn } from './explorer/auth'
 import { Book } from './openings/book'
 import { $ } from './ui/dom'
+import { setUpHistory } from './ui/history'
 import { setUpLearn } from './ui/learn'
 import { setUpOnline } from './ui/online'
 import { setUpPlay } from './ui/play'
@@ -66,6 +67,12 @@ async function start(): Promise<void> {
       pt.activate()
       pt.showOnlineReview()
     },
+  })
+
+  setUpHistory((game) => {
+    select('play')
+    play.load(game.moves)
+    play.orient(game.color)
   })
 
   $('tab-play').onclick = () => select('play')

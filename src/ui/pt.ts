@@ -5,6 +5,7 @@ import { describeMistake, explainCause, finalScore, forWhite, materialLead, revi
 import { pickTactic, solves, THEME_NAMES, toTactics, type Tactic, type TacticsData } from '../coach/tactics'
 import { exampleStart, LESSONS } from '../coach/lessons'
 import { newTalk, talkAboutMyMove, talkAboutYourMove, type TalkState } from '../coach/talk'
+import { resultFor, saveToHistory } from '../coach/history'
 import { chessComGames, lichessGames, type ImportedGame } from '../import/games'
 import type { Book, Opening } from '../openings/book'
 import { Board } from './board'
@@ -252,6 +253,10 @@ export function setUpPt(
     const score = resigned ? 0 : game.isCheckmate() ? (game.turn() === color ? 0 : 1) : 0.5
     const result = resigned ? 'You resigned.' : game.isCheckmate() ? (score ? 'Checkmate. You won!' : 'Checkmate. PT won.') : 'The game is a draw.'
     show()
+    saveToHistory({
+      id: `pt-${Date.now()}`, date: Date.now(), kind: 'pt', color, result: resultFor(color, score), how: howEnded(game, resigned),
+      you: profile.rating, opponent: profile.rating, moves: [...moves],
+    })
     status(`${result} PT is reviewing the game…`)
     try {
       const all = await Promise.all(moves.map((_, i) => i).concat(moves.length).map(evalAt))
@@ -271,6 +276,15 @@ export function setUpPt(
     } catch (error) {
       engineFailed(error)
     }
+  }
+
+  function howEnded(game: Chess, resigned: boolean): string {
+    if (resigned) return 'by resignation'
+    if (game.isCheckmate()) return 'by checkmate'
+    if (game.isStalemate()) return 'by stalemate'
+    if (game.isThreefoldRepetition()) return 'by repetition'
+    if (game.isInsufficientMaterial()) return 'with too little material to mate'
+    return 'by the 50-move rule'
   }
 
   /** How one-sided a decisive game was. */

@@ -221,8 +221,16 @@
           <p class="muted">Each theme starts with a short lesson and examples, then puzzles near your rating from the free Lichess puzzle collection. They work offline.</p>
           <ul id="pt-themes" class="choices"></ul>
         </div>
+        <div class="card" id="history-card">
+          <h3>My games</h3>
+          <p id="history-empty" class="muted">Your games against PT and online players will be listed here, to replay or copy as PGN.</p>
+          <ul id="history-list" class="history"></ul>
+          <button type="button" id="history-more" hidden></button>
+          <p id="history-status" class="muted" role="status"></p>
+          <textarea id="history-pgn" rows="6" aria-label="PGN" readonly hidden></textarea>
+        </div>
         <div class="card">
-          <h3>Review my online games</h3>
+          <h3>Review my Lichess or Chess.com games</h3>
           <form id="pt-import" class="row">
             <select id="pt-site" aria-label="Site"><option value="lichess">Lichess</option><option value="chess.com">Chess.com</option></select>
             <input id="pt-username" type="text" placeholder="Username" autocomplete="username" aria-label="Username">

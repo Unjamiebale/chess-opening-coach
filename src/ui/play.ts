@@ -243,5 +243,5 @@ export function setUpPlay(book: Book, learn: (opening: Opening) => void) {
     load([])
   }
 
-  return { load }
+  return { load, orient: (side: 'w' | 'b') => board.orient(side) }
 }

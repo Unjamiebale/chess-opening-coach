@@ -74,7 +74,9 @@ button.link { min-height: 0; padding: 0; border: 0; background: none; color: var
 .library details + details { margin-top: 0.5rem; }
 .library .choices { margin-top: 0.4rem; }
 .coach-say:empty { display: none; }
-.coach-say { background: #fff7e0; border-left: 4px solid #d9a400; padding: 0.5rem 0.75rem; border-radius: 6px; }
+/* PT's speech: white text on black, framed by a white line (with a thin dark edge so it shows on white cards). */
+.coach-say { background: #111; color: #fff; border: 2px solid #fff; box-shadow: 0 0 0 1px #111; padding: 0.55rem 0.8rem; border-radius: 8px; }
+.coach-say a, .coach-say .link { color: #9fd98a; }
 .check { display: flex; gap: 0.4rem; align-items: center; }
 .advice + .advice { border-top: 1px solid var(--line); margin-top: 0.6rem; padding-top: 0.6rem; }
 .advice h4 { margin: 0 0 0.25rem; }
@@ -147,3 +149,8 @@ nav { display: flex; gap: 0.4rem; }
 #chat-log .you { color: var(--muted); }
 #chat-quick button { min-height: 2rem; padding: 0.2rem 0.5rem; }
 #chat-text { flex: 1 1 10rem; min-width: 0; }
+
+/* My games */
+.history { list-style: none; margin: 0 0 0.5rem; padding: 0; display: grid; gap: 0.5rem; max-height: 26rem; overflow-y: auto; }
+.history-game { display: grid; gap: 0.25rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--line); }
+.history-game .row { margin: 0; }
