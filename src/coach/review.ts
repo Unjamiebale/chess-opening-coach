@@ -188,3 +188,12 @@ export function describeMistake(m: MoveReview): string {
 
 /** Why a kind of mistake matters, in a sentence or two. */
 export const explainCause = (cause: Cause): string => CAUSE_WORDS[cause]
+
+const VALUES: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 }
+
+/** One side's material minus the other's, in pawns. */
+export function materialLead(game: Chess, color: 'w' | 'b'): number {
+  let lead = 0
+  for (const piece of game.board().flat()) if (piece) lead += (piece.color === color ? 1 : -1) * VALUES[piece.type]
+  return lead
+}

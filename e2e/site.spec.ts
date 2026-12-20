@@ -431,7 +431,7 @@ test.describe('PT, the personal trainer', () => {
     await expect(page.locator('#pt-status')).toHaveText('Your move.', { timeout: 20_000 })
     await page.locator('#pt-resign').click()
     await expect(page.locator('#pt-review')).toBeVisible({ timeout: 20_000 })
-    await expect(page.locator('#pt-review-summary')).toContainText('You resigned. Your rating is now about 880')
+    await expect(page.locator('#pt-review-summary')).toContainText(/You resigned\. Your rating is now about 8[5-9]\d \(-/)
     await expect(page.locator('#pt-review-summary')).toContainText('Accuracy')
     await expect(page.locator('#pt-rating')).toContainText('Last 1 game: 0 won, 0 drawn, 1 lost')
     expect(errors).toEqual([])

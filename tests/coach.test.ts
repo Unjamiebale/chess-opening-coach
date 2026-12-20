@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { Chess } from 'chess.js'
 import { describe, expect, it } from 'vitest'
 import { chooseWeaker } from '../src/coach/engine'
-import { addGame, advise, newProfile, ratingAfter, summarise } from '../src/coach/profile'
+import { addGame, advise, marginOf, marginWords, newProfile, ratingAfter, summarise } from '../src/coach/profile'
 import { finalScore, forWhite, isFork, reviewGame, winChance, type PositionEval } from '../src/coach/review'
 import { pickTactic, solves, toTactics, type TacticsData } from '../src/coach/tactics'
 import { Book } from '../src/openings/book'
@@ -81,6 +81,21 @@ describe('profile and advice', () => {
     expect(ratingAfter(1000, 1000, 1, 0)).toBe(1020)
     expect(ratingAfter(1000, 1000, 0, 0)).toBe(980)
     expect(ratingAfter(1000, 1000, 0.5, 20)).toBe(1000)
+  })
+
+  it('moves the rating more after a crushing result and less after a close one', () => {
+    const crushing = marginOf({ winnerAccuracy: 95, loserBlunders: 3, materialLead: 12, moves: 18 })
+    const close = marginOf({ winnerAccuracy: 55, loserBlunders: 0, materialLead: 0, moves: 70 })
+    expect(crushing).toBe(1.5)
+    expect(close).toBe(0.75)
+    expect(marginOf({ winnerAccuracy: 78, loserBlunders: 1, materialLead: 4, moves: 40 })).toBeGreaterThan(0.9)
+    expect(ratingAfter(1000, 1000, 1, 0, crushing)).toBe(1030)
+    expect(ratingAfter(1000, 1000, 0, 0, crushing)).toBe(970)
+    expect(ratingAfter(1000, 1000, 1, 0, close)).toBe(1015)
+    expect(marginWords(crushing, true)).toContain('crushing win')
+    expect(marginWords(crushing, false)).toContain('heavy loss')
+    expect(marginWords(close, true)).toContain('close win')
+    expect(marginWords(1.1, true)).toBe('')
   })
 
   it('recommends puzzles for repeated mistakes and help with a losing opening', () => {

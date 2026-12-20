@@ -56,10 +56,10 @@ export function saveProfile(profile: Profile): void {
   localStorage.setItem(KEY, JSON.stringify(profile))
 }
 
-/** The rating change after a result against an opponent of `opponent` strength. */
-export function ratingAfter(rating: number, opponent: number, score: number, games: number): number {
+/** The rating change after a result against an opponent of `opponent` strength. `margin` scales it for crushing or narrow results. */
+export function ratingAfter(rating: number, opponent: number, score: number, games: number, margin = 1): number {
   const expected = 1 / (1 + 10 ** ((opponent - rating) / 400))
-  const k = games < 10 ? 40 : 24
+  const k = (games < 10 ? 40 : 24) * margin
   return Math.round(Math.max(100, Math.min(3000, rating + k * (score - expected))))
 }
 
@@ -209,4 +209,39 @@ export function record(profile: Profile): string {
   const draws = games.filter((g) => g.score === 0.5).length
   const accuracy = Math.round(games.reduce((s, g) => s + g.accuracy, 0) / games.length)
   return `Last ${games.length} game${games.length === 1 ? '' : 's'}: ${wins} won, ${draws} drawn, ${games.length - wins - draws} lost. Average accuracy ${accuracy}%.`
+}
+
+export interface Margin {
+  /** The winner's accuracy, 0 to 100. */
+  winnerAccuracy: number
+  /** How many blunders the loser made. */
+  loserBlunders: number
+  /** The winner's extra material at the end, in pawns (queen 9, rook 5, bishop and knight 3). */
+  materialLead: number
+  /** Moves each side played. */
+  moves: number
+}
+
+/**
+ * How one-sided a decisive game was, as a multiplier for the rating change: 0.75 for a narrow,
+ * scrappy result up to 1.5 for a crushing one. It averages four things: the winner's accuracy,
+ * the loser's blunders, the material margin at the end, and how quickly it was over.
+ */
+export function marginOf(m: Margin): number {
+  const clamp = (x: number) => Math.max(0, Math.min(1, x))
+  const parts = [
+    clamp((m.winnerAccuracy - 60) / 35),
+    clamp(m.loserBlunders / 3),
+    clamp(m.materialLead / 10),
+    clamp((60 - m.moves) / 40),
+  ]
+  const crush = parts.reduce((a, b) => a + b, 0) / parts.length
+  return Math.round((0.75 + 0.75 * crush) * 100) / 100
+}
+
+/** Words for a margin, to explain a bigger or smaller rating change. */
+export function marginWords(margin: number, won: boolean): string {
+  if (margin >= 1.25) return won ? 'A crushing win counts extra.' : 'A heavy loss counts extra.'
+  if (margin <= 0.9) return won ? 'A close win counts a little less.' : 'A close loss costs a little less.'
+  return ''
 }

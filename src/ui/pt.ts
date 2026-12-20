@@ -1,7 +1,7 @@
 import { Chess } from 'chess.js'
 import { Engine, fromUci, moveForRating } from '../coach/engine'
-import { addGame, advise, LEVELS, loadProfile, ratingAfter, record, saveProfile, summarise } from '../coach/profile'
-import { describeMistake, explainCause, finalScore, forWhite, reviewGame, type GameReview, type PositionEval } from '../coach/review'
+import { addGame, advise, LEVELS, loadProfile, marginOf, marginWords, ratingAfter, record, saveProfile, summarise } from '../coach/profile'
+import { describeMistake, explainCause, finalScore, forWhite, materialLead, reviewGame, type GameReview, type PositionEval } from '../coach/review'
 import { pickTactic, solves, THEME_NAMES, toTactics, type Tactic, type TacticsData } from '../coach/tactics'
 import { exampleStart, LESSONS } from '../coach/lessons'
 import { newTalk, talkAboutMyMove, talkAboutYourMove, type TalkState } from '../coach/talk'
@@ -259,15 +259,31 @@ export function setUpPt(
       const review = reviewGame(moves, all, color, book)
       const before = profile.rating
       const played = profile.games.filter((g) => g.source === 'pt').length
-      profile.rating = ratingAfter(profile.rating, profile.rating, score, played)
+      // A crushing win or loss moves the rating more; a narrow one less.
+      const margin = score === 0.5 ? 1 : decisiveMargin(review, all, game, score === 1)
+      profile.rating = ratingAfter(profile.rating, profile.rating, score, played, margin)
       addGame(profile, summarise(review, `pt-${Date.now()}`, 'pt', score))
       saveProfile(profile)
       const change = profile.rating - before
-      showReview({ review, moves, evals: all, title: `${result} Your rating is now about ${profile.rating} (${change >= 0 ? '+' : ''}${change}).` })
+      const why = score === 0.5 ? '' : ` ${marginWords(margin, score === 1)}`
+      showReview({ review, moves, evals: all, title: `${result} Your rating is now about ${profile.rating} (${change >= 0 ? '+' : ''}${change}).${why}` })
       renderReport()
     } catch (error) {
       engineFailed(error)
     }
+  }
+
+  /** How one-sided a decisive game against PT was. */
+  function decisiveMargin(yours: GameReview, all: PositionEval[], end: Chess, won: boolean): number {
+    const theirs = reviewGame(moves, all, color === 'w' ? 'b' : 'w')
+    const blunders = (r: GameReview) => r.moves.filter((m) => m.kind === 'blunder').length
+    const winner = won ? color : color === 'w' ? 'b' : 'w'
+    return marginOf({
+      winnerAccuracy: (won ? yours : theirs).accuracy,
+      loserBlunders: blunders(won ? theirs : yours),
+      materialLead: materialLead(end, winner),
+      moves: Math.ceil(moves.length / 2),
+    })
   }
 
   // ---- Reviewing a game ----
