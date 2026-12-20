@@ -21,8 +21,9 @@ const settle = async (page: Page) => {
 
 const tap = async (page: Page, board: string, from: string, to: string) => {
   await settle(page)
-  await page.locator(`#${board} [data-square="${from}"]`).last().click({ force: true })
-  await page.locator(`#${board} [data-square="${to}"]`).last().click({ force: true })
+  // Tap the square itself: a piece still sliding into place would be drawn somewhere else.
+  await page.locator(`#${board} rect.square[data-square="${from}"]`).click({ force: true })
+  await page.locator(`#${board} rect.square[data-square="${to}"]`).click({ force: true })
 }
 
 /** The piece drawn on a square, once any animation has finished. */
@@ -162,7 +163,6 @@ test('builds a repertoire from the book and on the board, then trains it', async
   // …but you keep one move per position unless you choose to replace it (the dialog is dismissed here).
   await page.locator('#rep-clear').click()
   await expect(page.locator('#rep-moves')).toHaveText('')
-  await page.waitForTimeout(400)
   await tap(page, 'rep-board', 'e2', 'e4')
   await tap(page, 'rep-board', 'e7', 'e5')
   await expect(page.locator('#rep-status')).toContainText('You play Nf3 here')
@@ -568,9 +568,6 @@ test.describe('PT, the personal trainer', () => {
       await expect(page.locator('#pt-tactic-status')).toContainText('find the best move for White')
       await tap(page, 'pt-board', 'd5', 'b4')
       await expect(page.locator('#pt-tactic-status')).toContainText('Not that one')
-      // The knight slides back from the wrong square before it can be moved again.
-      await expect(pieceOn(page, 'pt-board', 'd5')).toHaveCount(1)
-      await page.waitForTimeout(300)
       await tap(page, 'pt-board', 'd5', 'c7')
       await expect(page.locator('#pt-tactic-status')).toContainText('Your move again')
       await tap(page, 'pt-board', 'c7', 'a8')
