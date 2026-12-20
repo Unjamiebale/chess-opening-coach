@@ -140,3 +140,10 @@ nav { display: flex; gap: 0.4rem; }
 .clocks .running { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
 .room-code { font: 700 1.4rem/1.2 ui-monospace, monospace; letter-spacing: 0.15em; }
 #room-join-code { text-transform: uppercase; width: 8rem; }
+
+/* Online chat */
+#chat-log { list-style: none; margin: 0 0 0.5rem; padding: 0; display: grid; gap: 0.25rem; max-height: 10rem; overflow-y: auto; overflow-wrap: anywhere; }
+#chat-log:empty { display: none; }
+#chat-log .you { color: var(--muted); }
+#chat-quick button { min-height: 2rem; padding: 0.2rem 0.5rem; }
+#chat-text { flex: 1 1 10rem; min-width: 0; }

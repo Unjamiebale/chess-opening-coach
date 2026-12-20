@@ -585,6 +585,16 @@ test.describe('online play against another person', () => {
     await expect(white.locator('#online-say')).toContainText('suggests', { timeout: 20_000 })
     await expect(white.locator('#online-hint')).toHaveText('Ask PT (2 left)')
 
+    // Private rooms have typed chat, cleaned by the server, and quick messages.
+    await white.locator('#chat-text').fill('Good shot, you bastard! see www.example.com')
+    await white.locator('#chat-form button').click()
+    await expect(black.locator('#chat-log')).toContainText('Opponent: Good shot, you b******! see [link removed]')
+    await expect(white.locator('#chat-log')).toContainText('You: Good shot')
+    await black.locator('#chat-mute').check()
+    await white.getByRole('button', { name: 'Nice move!' }).click()
+    await expect(black.locator('#chat-note')).toHaveText('1 message hidden while muted.')
+    await expect(black.locator('#chat-log')).not.toContainText('Nice move!')
+
     await white.locator('#online-draw').click()
     await expect(black.locator('#online-draw')).toHaveText('Accept draw')
     await black.locator('#online-draw').click()
@@ -620,5 +630,10 @@ test.describe('online play against another person', () => {
     await expect(white.locator('#online-status')).toContainText('You won by resignation.', { timeout: 10_000 })
     await expect(black.locator('#online-status')).toContainText('You lost by resignation.')
     await expect(white.locator('#online-status')).toContainText(/Your rating is now about \d+ \(\+/, { timeout: 60_000 })
+    // Random matches have quick messages only, and they still work after the game.
+    await expect(white.locator('#chat-form')).toBeHidden()
+    await white.getByRole('button', { name: 'Good game!' }).click()
+    await expect(black.locator('#chat-log')).toContainText('Opponent: Good game!')
+    await expect(white.locator('#online-status')).toContainText('Your rating is now about')
   })
 })

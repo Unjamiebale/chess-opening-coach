@@ -1,5 +1,5 @@
 // Talks to the online game server: matchmaking, private rooms and live games.
-import type { GameIn, GameOut, GameState, LobbyIn, LobbyOut, RoomInfo, Seat, TimeControl } from './protocol'
+import type { ChatMessage, GameIn, GameOut, GameState, LobbyIn, LobbyOut, RoomInfo, Seat, TimeControl } from './protocol'
 
 /** The server, set after deploying server/ (see server/README.md). Empty means online play is off. */
 export const ONLINE_SERVER = 'https://chess-coach-online.unjamiebale.workers.dev'
@@ -59,7 +59,7 @@ export function seek(
 /** A live game. It reconnects by itself if the connection drops, until the game is over or closed. */
 export function connectGame(
   seat: Seat,
-  on: { state: (state: GameState) => void; error: (message: string) => void; connection: (connected: boolean) => void },
+  on: { state: (state: GameState) => void; chat: (message: ChatMessage) => void; error: (message: string, about?: 'chat') => void; connection: (connected: boolean) => void },
 ): { send: (message: GameIn) => void; close: () => void } {
   let ws: WebSocket | undefined
   let closed = false
@@ -77,7 +77,8 @@ export function connectGame(
       if (message.t === 'state') {
         over = !!message.result
         on.state(message)
-      } else on.error(message.message)
+      } else if (message.t === 'chat') on.chat(message)
+      else on.error(message.message, message.about)
     }
     ws.onclose = () => {
       on.connection(false)

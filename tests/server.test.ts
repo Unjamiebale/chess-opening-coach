@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { claim, join, move, newGame, nextDeadline, offerDraw, resign, seatOf, setConnected, tick, view } from '../server/src/game'
 import { findPair, windowOf, type Seeker } from '../server/src/match'
-import { AWAY_MS, FIRST_MOVE_MS, isRoomCode } from '../src/online/protocol'
+import { AWAY_MS, CHAT_MAX, cleanChat, FIRST_MOVE_MS, isRoomCode } from '../src/online/protocol'
 
 const player = (token: string, rating = 1000) => ({ token, rating, connected: true })
 const matched = (time: '5+3' | 'unlimited' = '5+3') =>
@@ -110,5 +110,32 @@ describe('matchmaking', () => {
     expect(windowOf(seeker('a', 1000), 20_000)).toBe(200)
     expect(windowOf(seeker('a', 1000), 600_000)).toBe(400)
     expect(findPair([seeker('a', 1000), seeker('b', 1300)], 40_000)).toBeDefined()
+  })
+})
+
+describe('online chat', () => {
+  it('allows only quick messages in random matches', () => {
+    expect(cleanChat('Good game!', false)).toBe('Good game!')
+    expect(cleanChat('hello there', false)).toBeUndefined()
+    expect(cleanChat(42, true)).toBeUndefined()
+  })
+
+  it('cleans typed messages in private rooms', () => {
+    expect(cleanChat('  nice   move\n\tthere ', true)).toBe('nice move there')
+    expect(cleanChat('', true)).toBeUndefined()
+    expect(cleanChat('x'.repeat(CHAT_MAX + 1), true)).toBeUndefined()
+    expect(cleanChat('what the fuck', true)).toBe('what the f***')
+    expect(cleanChat('Shitty move, bastard', true)).toBe('S***** move, b******')
+    expect(cleanChat('see https://example.com/x and www.example.org', true)).toBe('see [link removed] and [link removed]')
+    expect(cleanChat('go to evil.com now', true)).toBe('go to [link removed] now')
+    expect(cleanChat('kill yourself', true)).toBe('*************')
+    // Chess words are left alone.
+    expect(cleanChat('Bishop takes on f7, check! Classic assault on the king.', true)).toBe('Bishop takes on f7, check! Classic assault on the king.')
+  })
+
+  it('tells each player whether typing is allowed', () => {
+    expect(view(matched(), 'w', 0).chat).toBe('quick')
+    const room = newGame({ id: 'ABCDEF', time: '5+3', helpers: true, white: player('w'), now: 0, private: true })
+    expect(view(room, 'w', 0).chat).toBe('free')
   })
 })

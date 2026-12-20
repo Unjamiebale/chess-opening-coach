@@ -3,7 +3,7 @@
 import { Chess } from 'chess.js'
 import { fromUci, moveForRating, type Engine } from '../coach/engine'
 import { connectGame, createRoom, joinRoom, roomInfo, seek, serverUrl } from '../online/client'
-import { AWAY_MS, HELPER_BELOW, HINTS_PER_GAME, isRoomCode, TIME_CONTROLS, type Color, type GameIn, type GameState, type Reason, type Seat, type TimeControl } from '../online/protocol'
+import { AWAY_MS, cleanChat, HELPER_BELOW, HINTS_PER_GAME, isRoomCode, QUICK_CHAT, TIME_CONTROLS, type ChatMessage, type Color, type GameIn, type GameState, type Reason, type Seat, type TimeControl } from '../online/protocol'
 import { Board } from './board'
 import { $, h } from './dom'
 
@@ -84,6 +84,60 @@ export function setUpOnline(deps: {
     $<HTMLInputElement>('room-helpers').checked = helpers.checked
   }
   const time = () => $<HTMLSelectElement>('online-time').value as TimeControl
+
+  // ---- Chat: quick messages everywhere, typing in private rooms only. Nothing is kept. ----
+
+  const mute = $<HTMLInputElement>('chat-mute')
+  let hiddenWhileMuted = 0
+
+  function addChat(message: ChatMessage): void {
+    const mine = message.from === state?.you
+    if (!mine && mute.checked) {
+      hiddenWhileMuted++
+      $('chat-note').textContent = `${hiddenWhileMuted} message${hiddenWhileMuted === 1 ? '' : 's'} hidden while muted.`
+      return
+    }
+    const log = $('chat-log')
+    log.append(h('li', { className: mine ? 'you' : '' }, `${mine ? 'You' : 'Opponent'}: ${message.text}`))
+    while (log.children.length > 50) log.firstElementChild?.remove()
+    log.scrollTop = log.scrollHeight
+  }
+
+  function resetChat(): void {
+    $('chat-log').replaceChildren()
+    mute.checked = false
+    hiddenWhileMuted = 0
+    $<HTMLInputElement>('chat-text').value = ''
+  }
+
+  function renderChat(s: GameState): void {
+    const free = s.chat === 'free'
+    $('chat-form').hidden = !free
+    if (!hiddenWhileMuted) {
+      $('chat-note').textContent = free
+        ? 'Chat is not saved. Rude words are starred out and links are removed.'
+        : 'Random matches have quick messages only. Chat is not saved.'
+    }
+  }
+
+  function sendChat(text: string): void {
+    if (!state || state.waiting) return
+    const clean = cleanChat(text, state.chat === 'free')
+    if (!clean) return
+    send({ t: 'chat', text })
+  }
+
+  $('chat-quick').replaceChildren(...QUICK_CHAT.map((text) => h('button', { type: 'button', onclick: () => sendChat(text) }, text)))
+  $('chat-form').onsubmit = (event) => {
+    event.preventDefault()
+    const input = $<HTMLInputElement>('chat-text')
+    sendChat(input.value)
+    input.value = ''
+  }
+  mute.onchange = () => {
+    if (!mute.checked) hiddenWhileMuted = 0
+    if (state) renderChat(state)
+  }
 
   /** The lobby, or the board and game card. */
   function inGame(playing: boolean): void {
@@ -166,6 +220,7 @@ export function setUpOnline(deps: {
     reviewed = false
     localStorage.setItem(CURRENT, JSON.stringify(found))
     say('')
+    resetChat()
     game = connectGame(found, {
       state: (next) => {
         offset = next.now - Date.now()
@@ -183,7 +238,9 @@ export function setUpOnline(deps: {
         }
         render()
       },
-      error: (message) => {
+      chat: addChat,
+      error: (message, about) => {
+        if (about === 'chat') return void ($('chat-note').textContent = message)
         status(message)
         render(false)
       },
@@ -215,7 +272,8 @@ export function setUpOnline(deps: {
     $('online-opponent').textContent = `Opponent rated ${opponent.rating}${opponent.connected ? '' : ' · disconnected'}`
     $('online-info').textContent = `${timeLabel(s.time)} · PT helpers ${s.helpers ? 'on' : 'off'}`
     const { text, score } = resultText(s)
-    if (updateStatus) {
+    // Once a finished game is handed to PT, the status line shows PT's review instead.
+    if (updateStatus && !(s.result && reviewed)) {
       status(s.result ? text : yourTurn ? (s.moves.length < 2 ? 'Your move. Make your first move within a minute.' : 'Your move.') : 'Waiting for your opponent’s move…')
     }
     const drawButton = $<HTMLButtonElement>('online-draw')
@@ -228,6 +286,7 @@ export function setUpOnline(deps: {
     hint.textContent = `Ask PT (${hintsLeft()} left)`
     hint.disabled = !yourTurn || hintsLeft() <= 0
     $('online-leave').hidden = !s.result
+    renderChat(s)
     renderClocks()
     if (s.result) over(s, score, text)
   }
@@ -254,8 +313,7 @@ export function setUpOnline(deps: {
     localStorage.removeItem(CURRENT)
     localStorage.removeItem(hintsKey())
     clearInterval(ticker)
-    game?.close()
-    game = undefined
+    // The connection stays open until you go back to the lobby, so you can still say “Good game!”.
     if (reviewed) return
     reviewed = true
     if (score === undefined || s.moves.length < 2) return

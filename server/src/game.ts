@@ -201,5 +201,6 @@ export function view(record: GameRecord, color: Color, now: number): GameState {
     result: record.result,
     reason: record.reason,
     waiting: !record.white || !record.black ? true : undefined,
+    chat: record.private ? 'free' : 'quick',
   }
 }

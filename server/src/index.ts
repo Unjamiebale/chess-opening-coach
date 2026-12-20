@@ -3,7 +3,7 @@
 // It stores no names or accounts: players are known only by a random seat token.
 import { DurableObject } from 'cloudflare:workers'
 import {
-  CODE_LENGTH, CODE_LETTERS, isRoomCode, isTimeControl, type Color, type GameIn, type LobbyIn, type LobbyOut, type RoomInfo, type Seat, type TimeControl,
+  CHAT_BURST, CHAT_WINDOW_MS, cleanChat, CODE_LENGTH, CODE_LETTERS, isRoomCode, isTimeControl, type Color, type GameIn, type LobbyIn, type LobbyOut, type RoomInfo, type Seat, type TimeControl,
 } from '../../src/online/protocol'
 import { claim, join, move, newGame, nextDeadline, offerDraw, randomToken, resign, seatOf, setConnected, tick, view, type GameRecord } from './game'
 import { findPair, windowOf, type Seeker } from './match'
@@ -222,6 +222,7 @@ export class Game extends DurableObject<Env> {
       return
     }
     const now = Date.now()
+    if (input.t === 'chat') return this.chat(ws, color, input.text, now)
     let error: string | undefined
     if (input.t === 'move' && typeof input.uci === 'string' && typeof input.ply === 'number') error = move(record, color, input.uci, input.ply, now)
     else if (input.t === 'resign') resign(record, color, now)
@@ -230,6 +231,28 @@ export class Game extends DurableObject<Env> {
     if (error) ws.send(JSON.stringify({ t: 'error', message: error }))
     await this.save()
     this.broadcast()
+  }
+
+  /** When each player last chatted, kept only in memory, to stop flooding. */
+  private chatTimes: Record<Color, number[]> = { w: [], b: [] }
+
+  /** Passes a chat message on to both players. Chat is never stored. */
+  private chat(ws: WebSocket, color: Color, text: unknown, now: number): void {
+    const record = this.record!
+    if (!record.white || !record.black) return
+    const clean = cleanChat(text, !!record.private)
+    if (!clean) return void ws.send(JSON.stringify({ t: 'error', message: record.private ? 'That message can’t be sent.' : 'Only quick messages can be sent in random matches.', about: 'chat' }))
+    const recent = this.chatTimes[color].filter((t) => now - t < CHAT_WINDOW_MS)
+    if (recent.length >= CHAT_BURST) return void ws.send(JSON.stringify({ t: 'error', message: 'Slow down: too many messages.', about: 'chat' }))
+    this.chatTimes[color] = [...recent, now]
+    const out = JSON.stringify({ t: 'chat', from: color, text: clean })
+    for (const socket of this.ctx.getWebSockets()) {
+      try {
+        socket.send(out)
+      } catch {
+        // Closed.
+      }
+    }
   }
 
   async webSocketClose(ws: WebSocket): Promise<void> {

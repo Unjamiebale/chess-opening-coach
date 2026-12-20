@@ -4,7 +4,7 @@ This small server lets Chess Opening Coach players play each other: matchmaking 
 private rooms with a 6-character code, clocks, and the PT helper setting. It runs on
 [Cloudflare Workers](https://workers.cloudflare.com/) with Durable Objects, on Cloudflare's free plan.
 
-It stores no names, emails or accounts. Each player is only a random seat token, and finished games
+It stores no names, emails, accounts or chat (chat messages are only passed between the two players). Each player is only a random seat token, and finished games
 are deleted after a day. Every move is checked on the server.
 
 ## Deploy it (once)

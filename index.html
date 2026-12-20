@@ -254,6 +254,17 @@
             <button type="button" id="online-review" class="primary" hidden>See PT’s review</button>
           </div>
         </div>
+        <div id="online-chat" class="card">
+          <h4>Chat</h4>
+          <ul id="chat-log" aria-live="polite"></ul>
+          <div id="chat-quick" class="row"></div>
+          <form id="chat-form" class="row">
+            <input id="chat-text" aria-label="Message" placeholder="Type a message" maxlength="150" autocomplete="off">
+            <button type="submit">Send</button>
+          </form>
+          <label class="check"><input type="checkbox" id="chat-mute"> Mute my opponent</label>
+          <p id="chat-note" class="muted"></p>
+        </div>
       </div>
       <div class="card" id="online-card">
         <h3>Play online</h3>
