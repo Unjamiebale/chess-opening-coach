@@ -40,6 +40,7 @@ const SITE: Step[] = [
       'As you play, the site names the opening, shows the most common replies and how the other side can answer, and suggests other openings you could have played.',
       'Undo, Redo, Flip and Reset are under the board. “Load a finished game” brings in your own games from Lichess or Chess.com, or a pasted game record (PGN).',
       'When a game ends, the kings light up: green with a crown for the winner, red with # for the loser, and grey with ½ for a draw.',
+      'With a keyboard, press Tab until the board is selected, choose a square with the arrow keys and press Enter to pick up a piece, then again to put it down. Screen readers read each move out.',
     ],
   },
   {
@@ -55,6 +56,8 @@ const SITE: Step[] = [
     text: [
       'Find the move: play the next move of an opening. Name the opening: say which opening is on the board. Name the counter: choose a good answer for the other side. Or mix all three.',
       'Choose the openings you want to practise, or let the puzzles cover everything.',
+      'Daily puzzles: the puzzle of the day is the same for everyone, and PT picks a second one for you. Solve one a day to keep your streak.',
+      'My repertoire: save the lines you play, from the openings book or move by move on the board, and train them. The trainer plays your opponent’s moves and brings each line back when it is due.',
     ],
   },
   {

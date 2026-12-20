@@ -1,7 +1,9 @@
-import { Chess } from 'chess.js'
+import { Chess, type Move } from 'chess.js'
 import { BORDER_TYPE, Chessboard, COLOR, INPUT_EVENT_TYPE } from 'cm-chessboard/src/Chessboard.js'
 import { MARKER_TYPE, Markers } from 'cm-chessboard/src/extensions/markers/Markers.js'
 import { PROMOTION_DIALOG_RESULT_TYPE, PromotionDialog } from 'cm-chessboard/src/extensions/promotion-dialog/PromotionDialog.js'
+import { Accessibility } from 'cm-chessboard/src/extensions/accessibility/Accessibility.js'
+import { describe } from './describe'
 
 // Game-over colours, as on chess.com. Checkmate: the beaten king's square turns red and the winner's
 // green, each with a small badge (# for the loser, a crown for the winner). A draw: both kings grey, with ½.
@@ -38,6 +40,9 @@ export function drawSquares(fen: string, repeated = false): string[] | undefined
 export class Board {
   private readonly board: any
   private fen = new Chess().fen()
+  /** Read out by screen readers: each new move, in words. */
+  private readonly live: HTMLElement
+  private announced = ''
 
   constructor(element: HTMLElement, onMove: (from: string, to: string, promotion?: string) => void) {
     this.board = new Chessboard(element, {
@@ -47,8 +52,16 @@ export class Board {
       extensions: [
         { class: Markers, props: { sprite: 'pieces/markers.svg' } },
         { class: PromotionDialog },
+        // For keyboards and screen readers: Tab to the board, arrow keys to choose a square, Enter to pick up
+        // and put down a piece. The position is also given as a table for screen readers.
+        { class: Accessibility, props: { language: 'en', keyboardMoveInput: true, movePieceForm: false, boardAsTable: true, piecesAsList: false } },
       ],
     })
+    this.board.view.svg.setAttribute('aria-label', 'Chessboard. Use the arrow keys to choose a square and Enter to pick up or put down a piece.')
+    this.live = document.createElement('p')
+    this.live.className = 'sr-only'
+    this.live.setAttribute('aria-live', 'polite')
+    element.append(this.live)
 
     this.board.enableMoveInput((event: any) => {
       if (event.type === INPUT_EVENT_TYPE.moveInputStarted) {
@@ -79,6 +92,11 @@ export class Board {
 
   /** `game` is the whole game when the caller has it, so a draw by repetition shows too. */
   show(fen: string, lastMove?: { from: string; to: string }, game?: Chess): void {
+    // A new move is read out once, in plain words.
+    if (lastMove && 'san' in lastMove && fen !== this.announced && fen !== this.fen) {
+      this.live.textContent = describe(lastMove as Move)
+    }
+    this.announced = fen
     this.fen = fen
     this.board.removeLegalMovesMarkers()
     this.board.removeMarkers(MARKER_TYPE.square)

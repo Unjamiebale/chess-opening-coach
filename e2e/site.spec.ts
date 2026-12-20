@@ -568,6 +568,9 @@ test.describe('PT, the personal trainer', () => {
       await expect(page.locator('#pt-tactic-status')).toContainText('find the best move for White')
       await tap(page, 'pt-board', 'd5', 'b4')
       await expect(page.locator('#pt-tactic-status')).toContainText('Not that one')
+      // The knight slides back from the wrong square before it can be moved again.
+      await expect(pieceOn(page, 'pt-board', 'd5')).toHaveCount(1)
+      await page.waitForTimeout(300)
       await tap(page, 'pt-board', 'd5', 'c7')
       await expect(page.locator('#pt-tactic-status')).toContainText('Your move again')
       await tap(page, 'pt-board', 'c7', 'a8')
@@ -737,4 +740,16 @@ test.describe('online play against another person', () => {
     await expect(white.locator('#history-list li').first()).toContainText(/Won against an online player \(\d+\) by resignation/)
     await expect(white.locator('#online-status')).toContainText('Your rating is now about')
   })
+})
+
+test('can be played with the keyboard, and reads moves out', async ({ page }) => {
+  await page.goto('./')
+  await expect(page.locator('#app')).toBeVisible()
+  const svg = page.locator('#play-board svg').first()
+  await svg.focus()
+  // The focus starts on a1: go right 4 files and up 1 rank to e2, pick up the pawn, go up 2 to e4 and put it down.
+  for (const key of ['ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowUp', 'Enter', 'ArrowUp', 'ArrowUp', 'Enter']) await page.keyboard.press(key)
+  await expect(pieceOn(page, 'play-board', 'e4')).toHaveCount(1)
+  await expect(page.locator('#play-board .sr-only')).toHaveText('White moves the pawn from e2 to e4.')
+  await expect(page.locator('#play-board table')).toContainText(/pawn/i)
 })

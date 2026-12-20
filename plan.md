@@ -103,6 +103,7 @@ Node.js is not installed in the sandbox. Install it with `sudo apt-get install n
 - My games (PT tab): your finished PT and online games (the last 100, kept in this browser), each with Replay (opens it on the Board tab) and Copy PGN (to import into Lichess or any chess program).
 - Daily puzzles (in PT and the Puzzles tab): the puzzle of the day (the same for everyone, chosen from the date, rated 1100 to 1900) and PT's puzzle for you (on the theme PT's advice or your weakest theme points to, near your puzzle rating, kept for the day). Only the first try counts for the puzzle rating (the separate tactics rating, not the PT playing rating). Finishing either keeps a streak of days going; a missed day resets it, and the best streak is kept.
 - My repertoire (Puzzles tab, beside Opening puzzles): the lines you play as White and as Black, one move of yours per position (the opponent's replies can branch). Add an opening from the book (optionally with up to 60 of its named variations; ones that disagree with a move you already play are skipped), from Learn ("Add to my repertoire"), or move by move on the board (Edit a line to extend it or branch). Replacing a move you already play asks first. Training: the trainer plays the opponent's moves, you answer; Show me reveals the move. Each line has spaced repetition (a clean run: 1, 3, 7, 14 then 30 days; a mistake: due again now).
+- Accessibility: every board can be played with the keyboard (Tab to the board, arrow keys, Enter to pick up and put down), each new move is read out in words to screen readers, the position is also given as a hidden table, buttons show a clear focus outline, and a skip link jumps to the content.
 - PT's speech box is white text on black, framed with a white line.
 - PT helpers in online games: both players get 3 hints from a PT 300 below their own rating. A setting turns helpers off, and then you are only paired with players who also have them off; a private room's creator can switch them off for that room. Secret one-sided help is not offered: it would be cheating against an opponent who doesn't know.
 - The online server is in server/ (Cloudflare Workers with Durable Objects, free plan), deployed by the owner with wrangler. Until its address is set in src/online/client.ts, the site says online play is not switched on.
@@ -125,4 +126,4 @@ Node.js is not installed in the sandbox. Install it with `sudo apt-get install n
 - Real Lichess sign-in, level statistics and game import (tests use fakes).
 - Real Chess.com import.
 - A real phone.
-- Accessibility review and keyboard-only play (milestone 6).
+- Accessibility: keyboard play and screen-reader move announcements are done; still to check with a real screen reader (VoiceOver on the iPhone).
