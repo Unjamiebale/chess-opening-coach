@@ -13,6 +13,8 @@ export function setUpLearn(
   book: Book,
   analyse: (moves: string[], ply: number) => void,
   practisePuzzles: (name: string, side: 'w' | 'b') => void,
+  /** Adds the opening to your repertoire for the side you're studying; returns what happened. */
+  addToRepertoire: (opening: Opening, side: 'w' | 'b') => string = () => '',
 ) {
   let opening: Opening | undefined
   let side: 'w' | 'b' = 'w'
@@ -269,6 +271,7 @@ export function setUpLearn(
   $('lesson-back').onclick = () => step(-1)
   $('lesson-next').onclick = () => step(1)
   $('lesson-puzzles').onclick = () => opening && practisePuzzles(opening.name, side)
+  $('lesson-repertoire').onclick = () => opening && say(addToRepertoire(opening, side))
   $('lesson-analyse').onclick = () => opening && analyse(opening.moves, opening.moves.length)
 
   search()

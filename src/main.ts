@@ -7,6 +7,7 @@ import { setUpOnline } from './ui/online'
 import { setUpPlay } from './ui/play'
 import { setUpPt } from './ui/pt'
 import { setUpPuzzles } from './ui/puzzles'
+import { setUpRepertoire } from './ui/repertoire'
 import { setUpTutorial } from './ui/tutorial'
 import './style.css'
 
@@ -20,6 +21,14 @@ function select(view: View): void {
   window.scrollTo(0, 0)
 }
 
+/** The Puzzles tab shows either the opening puzzles or your repertoire. */
+function puzzlesPart(part: 'puzzles' | 'repertoire'): void {
+  $('puzzles-main').hidden = part !== 'puzzles'
+  $('repertoire-main').hidden = part !== 'repertoire'
+  $('sub-puzzles').ariaPressed = String(part === 'puzzles')
+  $('sub-repertoire').ariaPressed = String(part === 'repertoire')
+}
+
 async function start(): Promise<void> {
   const signInProblem = await finishSignIn()
   const response = await fetch('./openings.json')
@@ -27,6 +36,9 @@ async function start(): Promise<void> {
   const book = new Book(await response.json())
 
   const puzzles = setUpPuzzles(book)
+  const repertoire = setUpRepertoire(book)
+  $('sub-puzzles').onclick = () => puzzlesPart('puzzles')
+  $('sub-repertoire').onclick = () => puzzlesPart('repertoire')
   const learn = setUpLearn(
     book,
     (moves, ply) => {
@@ -35,8 +47,10 @@ async function start(): Promise<void> {
     },
     (name, side) => {
       select('puzzles')
+      puzzlesPart('puzzles')
       puzzles.practise(name, side)
     },
+    (opening, side) => repertoire.addFromLearn(opening, side),
   )
   const play = setUpPlay(book, (opening) => {
     select('learn')
@@ -51,6 +65,7 @@ async function start(): Promise<void> {
     },
     (name, side) => {
       select('puzzles')
+      puzzlesPart('puzzles')
       puzzles.practise(name, side)
     },
     () => {

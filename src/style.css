@@ -154,3 +154,11 @@ nav { display: flex; gap: 0.4rem; }
 .history { list-style: none; margin: 0 0 0.5rem; padding: 0; display: grid; gap: 0.5rem; max-height: 26rem; overflow-y: auto; }
 .history-game { display: grid; gap: 0.25rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--line); }
 .history-game .row { margin: 0; }
+
+/* Puzzles tab: opening puzzles or your repertoire */
+.subnav { grid-column: 1 / -1; display: flex; gap: 0.4rem; }
+.subview { display: contents; }
+.rep-lines { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 0.4rem; max-height: 24rem; overflow-y: auto; }
+.rep-lines li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.25rem 0.5rem; align-items: center; padding-bottom: 0.4rem; border-bottom: 1px solid var(--line); }
+.rep-lines .row { margin: 0; flex-wrap: nowrap; }
+.rep-lines small { grid-column: 1 / -1; color: var(--muted); }

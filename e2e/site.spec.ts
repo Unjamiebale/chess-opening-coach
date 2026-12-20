@@ -10,7 +10,17 @@ test.beforeEach(async ({ page }) => {
   )
 })
 
+/** Waits until the page stops scrolling (boards scroll smoothly into view), so taps land on the right square. */
+const settle = async (page: Page) => {
+  await expect.poll(async () => {
+    const before = await page.evaluate(() => scrollY)
+    await page.waitForTimeout(120)
+    return before === (await page.evaluate(() => scrollY))
+  }).toBe(true)
+}
+
 const tap = async (page: Page, board: string, from: string, to: string) => {
+  await settle(page)
   await page.locator(`#${board} [data-square="${from}"]`).last().click({ force: true })
   await page.locator(`#${board} [data-square="${to}"]`).last().click({ force: true })
 }
@@ -127,6 +137,58 @@ test('fits a phone screen', async ({ page }) => {
   }
   await page.setViewportSize({ width: 360, height: 740 })
   await page.screenshot({ path: 'test-results/phone.png' })
+})
+
+test('builds a repertoire from the book and on the board, then trains it', async ({ page }) => {
+  await page.goto('./')
+  await page.locator('#tab-puzzles').click()
+  await page.locator('#sub-repertoire').click()
+  await expect(page.locator('#rep-summary')).toContainText('No lines as White yet')
+  await page.locator('#rep-variations').uncheck()
+  await page.locator('#rep-search').fill('Italian Game')
+  await page.locator('#rep-results button', { hasText: /^C50Add Italian Game1\./ }).click()
+  await expect(page.locator('#rep-add-status')).toHaveText('Line added.')
+  await expect(page.locator('#rep-lines')).toContainText('1. e4 e5 2. Nf3 Nc6 3. Bc4')
+
+  // A line made on the board: the opponent can branch…
+  await page.locator('#rep-build').click()
+  await tap(page, 'rep-board', 'e2', 'e4')
+  await expect(page.locator('#rep-status')).toContainText('prepared for: e5')
+  await tap(page, 'rep-board', 'c7', 'c5')
+  await tap(page, 'rep-board', 'g1', 'f3')
+  await page.locator('#rep-save').click()
+  await expect(page.locator('#rep-status')).toHaveText('Line added.')
+  await expect(page.locator('#rep-summary')).toContainText('2 lines as White. 2 to train now.')
+  // …but you keep one move per position unless you choose to replace it (the dialog is dismissed here).
+  await page.locator('#rep-clear').click()
+  await expect(page.locator('#rep-moves')).toHaveText('')
+  await page.waitForTimeout(400)
+  await tap(page, 'rep-board', 'e2', 'e4')
+  await tap(page, 'rep-board', 'e7', 'e5')
+  await expect(page.locator('#rep-status')).toContainText('You play Nf3 here')
+  await tap(page, 'rep-board', 'f1', 'c4')
+  await page.locator('#rep-save').click()
+  await expect(page.locator('#rep-status')).toHaveText('Not added: you already play 2. Nf3 there.')
+
+  // Training: the trainer plays the opponent's moves.
+  await page.locator('#rep-train').click()
+  await expect(page.locator('#rep-status')).toHaveText('You are White. Your first move?')
+  await tap(page, 'rep-board', 'e2', 'e4')
+  await expect(page.locator('#rep-status')).toHaveText('Your move.')
+  await tap(page, 'rep-board', 'g1', 'f3')
+  await expect(page.locator('#rep-status')).toHaveText('Your move.')
+  await tap(page, 'rep-board', 'f1', 'c4')
+  await expect(page.locator('#rep-status')).toHaveText('Line complete with no mistakes. It comes back in 1 day. 1 more to go.')
+  await page.locator('#rep-next').click()
+  await tap(page, 'rep-board', 'e2', 'e4')
+  await expect(page.locator('#rep-status')).toHaveText('Your move.')
+  await tap(page, 'rep-board', 'd2', 'd4')
+  await expect(page.locator('#rep-status')).toContainText('d4 is not your repertoire move here')
+  await page.locator('#rep-show').click()
+  await expect(page.locator('#rep-status')).toHaveText('Your move here is Nf3. Play it on the board.')
+  await tap(page, 'rep-board', 'g1', 'f3')
+  await expect(page.locator('#rep-status')).toHaveText('Line complete. It stays on your list to train again.')
+  await expect(page.locator('#rep-summary')).toContainText('2 lines as White. 1 to train now.')
 })
 
 test('teaches a fun trap and spots it on the board', async ({ page }) => {

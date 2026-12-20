@@ -112,6 +112,7 @@
           <p id="lesson-feedback" role="status"></p>
           <p id="lesson-progress" class="muted"></p>
           <button type="button" id="lesson-puzzles">Puzzles on this opening</button>
+          <button type="button" id="lesson-repertoire">Add to my repertoire</button>
           <button type="button" id="lesson-analyse">Open on the analysis board</button>
         </div>
         <div id="variations" class="card" hidden>
@@ -309,47 +310,96 @@
     </section>
 
     <section id="view-puzzles" class="view" hidden>
-      <div class="board-column">
-        <div id="puzzle-board" class="board"></div>
-        <div id="puzzle" class="card" hidden>
-          <h2 id="puzzle-title"></h2>
-          <p id="puzzle-moves" class="muted"></p>
-          <p id="puzzle-feedback" role="status"></p>
-          <ul id="puzzle-options" class="choices options"></ul>
-          <div class="row">
-            <button type="button" id="puzzle-hint">Hint</button>
-            <button type="button" id="puzzle-next">Next puzzle ▶</button>
-            <span id="puzzle-count" class="muted"></span>
+      <div class="subnav" role="group" aria-label="Puzzles or repertoire">
+        <button type="button" id="sub-puzzles" aria-pressed="true">Opening puzzles</button>
+        <button type="button" id="sub-repertoire" aria-pressed="false">My repertoire</button>
+      </div>
+      <div id="puzzles-main" class="subview">
+        <div class="board-column">
+          <div id="puzzle-board" class="board"></div>
+          <div id="puzzle" class="card" hidden>
+            <h2 id="puzzle-title"></h2>
+            <p id="puzzle-moves" class="muted"></p>
+            <p id="puzzle-feedback" role="status"></p>
+            <ul id="puzzle-options" class="choices options"></ul>
+            <div class="row">
+              <button type="button" id="puzzle-hint">Hint</button>
+              <button type="button" id="puzzle-next">Next puzzle ▶</button>
+              <span id="puzzle-count" class="muted"></span>
+            </div>
+          </div>
+        </div>
+        <div class="info-column">
+          <div class="card">
+            <h3>Daily puzzles</h3>
+            <div id="puzzles-daily"></div>
+          </div>
+          <div class="card">
+            <h3>Your puzzle openings</h3>
+            <ul id="chosen-list" class="choices"></ul>
+            <p></p>
+            <div class="row">
+              <label>Puzzle type
+                <select id="puzzle-mode">
+                  <option value="move">Find the move</option>
+                  <option value="name">Name the opening</option>
+                  <option value="counter">Name the counter</option>
+                  <option value="mixed">Mixed</option>
+                </select>
+              </label>
+            </div>
+            <button type="button" id="puzzle-start">Start puzzles</button>
+          </div>
+          <div class="card">
+            <h3><label for="puzzle-search">Add an opening</label></h3>
+            <input id="puzzle-search" type="search" placeholder="e.g. London System" autocomplete="off">
+            <ul id="puzzle-results" class="choices"></ul>
+            <h3>Good ones to start with</h3>
+            <ul id="starter-list" class="choices"></ul>
           </div>
         </div>
       </div>
-      <div class="info-column">
-        <div class="card">
-          <h3>Daily puzzles</h3>
-          <div id="puzzles-daily"></div>
-        </div>
-        <div class="card">
-          <h3>Your puzzle openings</h3>
-          <ul id="chosen-list" class="choices"></ul>
-          <p></p>
-          <div class="row">
-            <label>Puzzle type
-              <select id="puzzle-mode">
-                <option value="move">Find the move</option>
-                <option value="name">Name the opening</option>
-                <option value="counter">Name the counter</option>
-                <option value="mixed">Mixed</option>
-              </select>
-            </label>
+      <div id="repertoire-main" class="subview" hidden>
+        <div class="board-column">
+          <div id="rep-board" class="board"></div>
+          <div class="card">
+            <h3 id="rep-title">My repertoire</h3>
+            <p id="rep-moves" class="muted"></p>
+            <p id="rep-status" role="status"></p>
+            <div class="row" id="rep-build-buttons" hidden>
+              <button type="button" id="rep-undo">Undo</button>
+              <button type="button" id="rep-save" class="primary">Save this line</button>
+              <button type="button" id="rep-clear">Start again</button>
+              <button type="button" id="rep-done">Done</button>
+            </div>
+            <div class="row" id="rep-drill-buttons" hidden>
+              <button type="button" id="rep-show">Show me</button>
+              <button type="button" id="rep-next" class="primary">Next line</button>
+              <button type="button" id="rep-stop">Stop</button>
+            </div>
           </div>
-          <button type="button" id="puzzle-start">Start puzzles</button>
         </div>
-        <div class="card">
-          <h3><label for="puzzle-search">Add an opening</label></h3>
-          <input id="puzzle-search" type="search" placeholder="e.g. London System" autocomplete="off">
-          <ul id="puzzle-results" class="choices"></ul>
-          <h3>Good ones to start with</h3>
-          <ul id="starter-list" class="choices"></ul>
+        <div class="info-column">
+          <div class="card">
+            <div class="row">
+              <label>Playing as
+                <select id="rep-side"><option value="w">White</option><option value="b">Black</option></select>
+              </label>
+            </div>
+            <p id="rep-summary"></p>
+            <div class="row">
+              <button type="button" id="rep-train" class="primary">Train my lines</button>
+              <button type="button" id="rep-build">Add a line on the board</button>
+            </div>
+            <ul id="rep-lines" class="rep-lines"></ul>
+          </div>
+          <div class="card">
+            <h3><label for="rep-search">Add an opening from the book</label></h3>
+            <input id="rep-search" type="search" placeholder="e.g. Italian Game" autocomplete="off">
+            <label class="check"><input type="checkbox" id="rep-variations" checked> Also add its named variations</label>
+            <ul id="rep-results" class="choices"></ul>
+            <p id="rep-add-status" class="muted" role="status"></p>
+          </div>
         </div>
       </div>
     </section>
