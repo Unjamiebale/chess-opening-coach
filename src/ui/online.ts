@@ -1,10 +1,10 @@
-// Playing a real person online, in the PT tab: matchmaking near your rating, private rooms,
-// clocks, and (when both players have them on) a few hints each from a PT weaker than you.
+// The Online tab: playing a real person, by matchmaking near your PT rating or in a private room,
+// with clocks and (when both players have them on) a few hints each from a PT weaker than you.
 import { Chess } from 'chess.js'
 import { fromUci, moveForRating, type Engine } from '../coach/engine'
 import { connectGame, createRoom, joinRoom, roomInfo, seek, serverUrl } from '../online/client'
 import { AWAY_MS, HELPER_BELOW, HINTS_PER_GAME, isRoomCode, TIME_CONTROLS, type Color, type GameIn, type GameState, type Reason, type Seat, type TimeControl } from '../online/protocol'
-import type { Board } from './board'
+import { Board } from './board'
 import { $, h } from './dom'
 
 const CURRENT = 'coach.online.current'
@@ -41,16 +41,17 @@ export function resultText(state: GameState): { text: string; score?: number } {
 }
 
 export function setUpOnline(deps: {
-  board: Board
   engine: Engine
   rating: () => number
-  /** Shows the online game card and hands the board to it. */
-  enter: () => void
-  leave: () => void
-  /** PT reviews a finished game and updates the rating. */
-  finished: (moves: string[], color: Color, score: number, opponent: number, title: string) => void
+  /** Brings the Online tab to the front when a game starts. */
+  focus: () => void
+  /** PT reviews a finished game, updates the rating and says what changed. */
+  review: (moves: string[], color: Color, score: number, opponent: number, title: string, progress: (text: string) => void) => Promise<string>
+  /** Opens PT's full review of that game in the PT tab. */
+  openReview: () => void
 }) {
-  const { board, engine } = deps
+  const { engine } = deps
+  const board = new Board($('online-board'), (from, to, promotion) => move(from + to + (promotion ?? '')))
   let state: GameState | undefined
   let seat: Seat | undefined
   let game: ReturnType<typeof connectGame> | undefined
@@ -83,6 +84,14 @@ export function setUpOnline(deps: {
     $<HTMLInputElement>('room-helpers').checked = helpers.checked
   }
   const time = () => $<HTMLSelectElement>('online-time').value as TimeControl
+
+  /** The lobby, or the board and game card. */
+  function inGame(playing: boolean): void {
+    $('online-play').hidden = !playing
+    $('online-card').hidden = playing
+    $('online-review').hidden = true
+  }
+  inGame(false)
 
   function busy(searching: boolean): void {
     $('online-find').hidden = searching
@@ -168,7 +177,9 @@ export function setUpOnline(deps: {
         }
         if (starting && !next.waiting) {
           $('room-code-box').hidden = true
-          deps.enter()
+          inGame(true)
+          deps.focus()
+          $('online-board').scrollIntoView({ block: 'nearest', behavior: 'smooth' })
         }
         render()
       },
@@ -248,7 +259,13 @@ export function setUpOnline(deps: {
     if (reviewed) return
     reviewed = true
     if (score === undefined || s.moves.length < 2) return
-    deps.finished(s.moves, s.you, score, opponentOf(s).rating, `Online game: ${text}`)
+    deps.review(s.moves, s.you, score, opponentOf(s).rating, `Online game: ${text}`, status).then(
+      (summary) => {
+        status(summary)
+        $('online-review').hidden = false
+      },
+      (error: unknown) => status(error instanceof Error ? `${text} ${error.message}` : text),
+    )
   }
 
   function move(uci: string): void {
@@ -291,7 +308,8 @@ export function setUpOnline(deps: {
     game?.close()
     game = undefined
     state = undefined
-    deps.leave()
+    $('room-code-box').hidden = true
+    inGame(false)
   }
 
   $('online-find').onclick = find
@@ -306,6 +324,7 @@ export function setUpOnline(deps: {
   }
   $('online-claim').onclick = () => send({ t: 'claim' })
   $('online-leave').onclick = leave
+  $('online-review').onclick = deps.openReview
 
   /** Carries on a game after the page was closed or reloaded. */
   function resume(): void {
@@ -317,5 +336,12 @@ export function setUpOnline(deps: {
     }
   }
 
-  return { move, show: () => render(false), resume, active: () => !!game || !!state }
+  return {
+    resume,
+    /** Called when the Online tab opens: loads the engine for hints and reviews. */
+    activate(): void {
+      engine.warmUp()
+      render(false)
+    },
+  }
 }

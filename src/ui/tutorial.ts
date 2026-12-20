@@ -4,7 +4,7 @@ import { $, h } from './dom'
 /** localStorage key: set once the tutorial has been seen, so it only pops up on the first visit. */
 export const TOUR_KEY = 'coach.tour.done'
 
-type Tab = 'play' | 'learn' | 'puzzles' | 'pt'
+type Tab = 'play' | 'learn' | 'puzzles' | 'pt' | 'online'
 
 interface Diagram {
   fen: string
@@ -66,10 +66,18 @@ const SITE: Step[] = [
     ],
   },
   {
+    part: 'The site', tab: 'online', title: 'Online: play a real person',
+    text: [
+      'Find a match with someone near your PT rating, or make a private room and send its code to a friend. Choose 3+2, 5+3, 10+5, 15+10 or unlimited time.',
+      'With PT helpers on, both players get 3 hints from a PT weaker than them. Turn helpers off to play only people who also have them off.',
+      'After the game PT reviews it, and the result changes your PT rating.',
+    ],
+  },
+  {
     part: 'The site', title: 'Use it on your phone, even offline',
     text: [
       'On an iPhone, open the site in Safari, tap Share, then “Add to Home Screen”. It then opens like an app.',
-      'After the first visit everything works offline, including PT and its puzzles. Only online things need the internet: Lichess statistics and loading your online games.',
+      'After the first visit everything works offline, including PT and its puzzles. Only online things need the internet: online games, Lichess statistics and loading your Lichess or Chess.com games.',
     ],
   },
 ]

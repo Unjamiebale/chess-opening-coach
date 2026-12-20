@@ -306,6 +306,9 @@ test('shows the tutorial on the first visit only, and again from the ? button', 
   await tour.getByRole('button', { name: 'Next' }).click()
   await expect(page.locator('#tab-learn')).toHaveAttribute('aria-pressed', 'true')
   for (let i = 0; i < 3; i++) await tour.getByRole('button', { name: 'Next' }).click()
+  await expect(tour.locator('h2')).toHaveText('Online: play a real person')
+  await expect(page.locator('#tab-online')).toHaveAttribute('aria-pressed', 'true')
+  await tour.getByRole('button', { name: 'Next' }).click()
   await tour.getByRole('button', { name: 'Teach me chess' }).click()
   await expect(tour).toContainText('The board and the goal')
   await tour.getByRole('button', { name: 'Next' }).click()
@@ -470,9 +473,9 @@ test.describe('PT, the personal trainer', () => {
     await expect(page.locator('#pt-lesson-status')).toContainText('Even a pawn can fork')
   })
 
-  test('shows online play, which uses the deployed server', async ({ page }) => {
+  test('has an Online tab, which uses the deployed server', async ({ page }) => {
     await page.goto('./')
-    await page.locator('#tab-pt').click()
+    await page.locator('#tab-online').click()
     await expect(page.locator('#online-setup')).toBeVisible()
     await expect(page.locator('#online-off')).toBeHidden()
   })
@@ -534,14 +537,14 @@ test.describe('online play against another person', () => {
     })
     page.on('dialog', (dialog) => void dialog.accept())
     await page.goto('./')
-    await page.locator('#tab-pt').click()
+    await page.locator('#tab-online').click()
     return page
   }
 
   /** Who plays White, from the status line. */
   async function whiteAndBlack(a: Page, b: Page): Promise<[Page, Page]> {
-    await expect(a.locator('#pt-online')).toBeVisible({ timeout: 15_000 })
-    await expect(b.locator('#pt-online')).toBeVisible({ timeout: 15_000 })
+    await expect(a.locator('#online-game')).toBeVisible({ timeout: 15_000 })
+    await expect(b.locator('#online-game')).toBeVisible({ timeout: 15_000 })
     await expect(a.locator('#online-status')).toContainText(/move/)
     // The page scrolls smoothly up to the board; let it finish before tapping squares.
     for (const page of [a, b]) {
@@ -571,10 +574,10 @@ test.describe('online play against another person', () => {
     const [white, black] = await whiteAndBlack(host, friend)
     await expect(white.locator('#online-clock-you')).toHaveText('You 10:00')
     await expect(white.locator('#online-info')).toContainText('PT helpers on')
-    await tap(white, 'pt-board', 'e2', 'e4')
-    await expect(pieceOn(black, 'pt-board', 'e4')).toHaveCount(1, { timeout: 10_000 })
+    await tap(white, 'online-board', 'e2', 'e4')
+    await expect(pieceOn(black, 'online-board', 'e4')).toHaveCount(1, { timeout: 10_000 })
     await expect(black.locator('#online-status')).toHaveText(/Your move/)
-    await tap(black, 'pt-board', 'e7', 'e5')
+    await tap(black, 'online-board', 'e7', 'e5')
     await expect(white.locator('#online-status')).toHaveText('Your move.', { timeout: 10_000 })
 
     // The helper suggests a move, and counts down the hints.
@@ -585,9 +588,17 @@ test.describe('online play against another person', () => {
     await white.locator('#online-draw').click()
     await expect(black.locator('#online-draw')).toHaveText('Accept draw')
     await black.locator('#online-draw').click()
-    await expect(white.locator('#pt-review')).toBeVisible({ timeout: 60_000 })
+    await expect(white.locator('#online-status')).toContainText('Online game: Draw by agreement. Your rating is now about', { timeout: 60_000 })
+    await expect(black.locator('#online-status')).toContainText('Your rating is now about', { timeout: 60_000 })
+    // PT's full review opens in the PT tab.
+    await white.locator('#online-review').click()
+    await expect(white.locator('#view-pt')).toBeVisible()
     await expect(white.locator('#pt-review-summary')).toContainText('Online game: Draw by agreement.')
-    await expect(black.locator('#pt-review-summary')).toContainText('Your rating is now about', { timeout: 60_000 })
+    // Back in the Online tab, the lobby is ready for another game.
+    await white.locator('#tab-online').click()
+    await white.locator('#online-leave').click()
+    await expect(white.locator('#online-find')).toBeVisible()
+    await expect(white.locator('#online-board')).toBeHidden()
   })
 
   test('finds a match with helpers off and plays it to a resignation', async ({ browser }) => {
@@ -601,13 +612,13 @@ test.describe('online play against another person', () => {
     const [white, black] = await whiteAndBlack(a, b)
     await expect(white.locator('#online-hint')).toBeHidden()
     await expect(white.locator('#online-clock-opp')).toHaveText('Opponent 3:00')
-    await tap(white, 'pt-board', 'd2', 'd4')
+    await tap(white, 'online-board', 'd2', 'd4')
     await expect(black.locator('#online-status')).toHaveText(/Your move/, { timeout: 10_000 })
-    await tap(black, 'pt-board', 'd7', 'd5')
+    await tap(black, 'online-board', 'd7', 'd5')
     await expect(white.locator('#online-status')).toHaveText('Your move.', { timeout: 10_000 })
     await black.locator('#online-resign').click()
     await expect(white.locator('#online-status')).toContainText('You won by resignation.', { timeout: 10_000 })
     await expect(black.locator('#online-status')).toContainText('You lost by resignation.')
-    await expect(white.locator('#pt-review-summary')).toContainText(/Your rating is now about \d+ \(\+/, { timeout: 60_000 })
+    await expect(white.locator('#online-status')).toContainText(/Your rating is now about \d+ \(\+/, { timeout: 60_000 })
   })
 })

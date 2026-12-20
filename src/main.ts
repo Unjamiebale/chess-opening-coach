@@ -2,16 +2,17 @@ import { finishSignIn } from './explorer/auth'
 import { Book } from './openings/book'
 import { $ } from './ui/dom'
 import { setUpLearn } from './ui/learn'
+import { setUpOnline } from './ui/online'
 import { setUpPlay } from './ui/play'
 import { setUpPt } from './ui/pt'
 import { setUpPuzzles } from './ui/puzzles'
 import { setUpTutorial } from './ui/tutorial'
 import './style.css'
 
-type View = 'play' | 'learn' | 'puzzles' | 'pt'
+type View = 'play' | 'learn' | 'puzzles' | 'pt' | 'online'
 
 function select(view: View): void {
-  for (const name of ['play', 'learn', 'puzzles', 'pt'] as const) {
+  for (const name of ['play', 'learn', 'puzzles', 'pt', 'online'] as const) {
     $(`view-${name}`).hidden = name !== view
     $(`tab-${name}`).ariaPressed = String(name === view)
   }
@@ -53,10 +54,28 @@ async function start(): Promise<void> {
     },
   )
 
+  const online = setUpOnline({
+    engine: pt.engine,
+    rating: pt.rating,
+    focus: () => {
+      if ($('view-online').hidden) $('tab-online').click()
+    },
+    review: pt.reviewLive,
+    openReview: () => {
+      select('pt')
+      pt.activate()
+      pt.showOnlineReview()
+    },
+  })
+
   $('tab-play').onclick = () => select('play')
   $('tab-pt').onclick = () => {
     select('pt')
     pt.activate()
+  }
+  $('tab-online').onclick = () => {
+    select('online')
+    online.activate()
   }
   $('tab-learn').onclick = () => {
     learn.refresh()
@@ -68,6 +87,8 @@ async function start(): Promise<void> {
   if (signInProblem) $('import-status').textContent = signInProblem
   // Pops up on the first visit; the ? button opens it again.
   setUpTutorial((tab) => $(`tab-${tab}`).click())
+  // Carries on an online game after the page was closed or reloaded.
+  online.resume()
 }
 
 function watchConnection(): void {
