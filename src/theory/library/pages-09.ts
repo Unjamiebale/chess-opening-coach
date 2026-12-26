@@ -180,7 +180,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Nimzo-Indian: Ragozin Defence',
-    match: ['Nimzo-Indian Defense: Ragozin Defense'],
+    match: ['Nimzo-Indian Defense: Ragozin Defense', 'Nimzo-Indian Defense: Ragozin Variation'],
     side: 'b',
     style: 'Classical · ...e5',
     summary: 'In the Rubinstein Nimzo, Black plays ...Nc6 and ...dxc4, aiming for ...e5.',
