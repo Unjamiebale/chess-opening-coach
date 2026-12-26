@@ -221,7 +221,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Blackburne-Kloosterboer Gambit',
-    match: ['Scandinavian Defense: Blackburne-Kloosterboer Gambit'],
+    match: ['Scandinavian Defense: Blackburne-Kloosterboer Gambit', 'Scandinavian Defense: Blackburne Gambit'],
     side: 'b',
     style: 'Gambit · offbeat',
     summary: 'In the Scandinavian, Black offers the c-pawn instead of taking back on d5. Black gets fast development, like a reversed Danish Gambit.',
@@ -592,7 +592,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Keene’s Defence',
-    match: ['King\'s Gambit Declined: Keene\'s Defense'],
+    match: ['King\'s Gambit Declined: Keene\'s Defense', 'King\'s Gambit Declined: Keene Defense'],
     side: 'b',
     style: 'Offbeat · tricky',
     summary: 'Black checks on h4 at once, then retreats the queen to e7, attacking e4. White’s kingside is weakened by g3.',
@@ -617,7 +617,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Zilbermints Double Gambit',
-    match: ['King\'s Gambit Declined: Zilbermints Double Gambit'],
+    match: ['King\'s Gambit Declined: Zilbermints Double Gambit', 'King\'s Gambit Declined: Hobbs-Zilbermints Gambit'],
     side: 'b',
     style: 'Just for fun · gambit',
     summary: 'Black meets the King’s Gambit with ...Nc6 and ...g5, offering a pawn of their own to open lines against White’s king.',
@@ -757,7 +757,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Colorado Countergambit',
-    match: ['Nimzowitsch Defense: Colorado Countergambit'],
+    match: ['Nimzowitsch Defense: Colorado Countergambit', 'Nimzowitsch Defense: Colorado Countergambit Accepted'],
     side: 'b',
     style: 'Offbeat · aggressive',
     summary: 'In the Nimzowitsch Defence, Black plays ...f5 after 2.Nf3, hitting e4. Black aims for quick development, but the king is weakened.',
@@ -783,7 +783,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Diemer-Duhm Gambit',
-    match: ['French Defense: Diemer-Duhm Gambit'],
+    match: ['French Defense: Diemer-Duhm Gambit', 'French Defense: Diemer-Duhm Gambit Accepted'],
     side: 'w',
     style: 'Gambit · attacking',
     summary: 'Against the French, White plays c4 and lets Black take on e4, then plays f3, like a Blackmar-Diemer Gambit inside the French.',
@@ -807,7 +807,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Franco-Hiva Gambit',
-    match: ['French Defense: Franco-Hiva Gambit'],
+    match: ['French Defense: Franco-Hiva Gambit', 'French Defense: Franco-Hiva Gambit Accepted'],
     side: 'b',
     style: 'Just for fun · risky',
     summary: 'Black plays ...f5 in the French instead of ...d5. After exf5 exf5, the queen check on h5 forces an early queen swap.',

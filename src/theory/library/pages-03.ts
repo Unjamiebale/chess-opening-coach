@@ -32,7 +32,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Mieses Opening',
-    match: ['Mieses Opening', 'Valencia Opening'],
+    match: ['Mieses Opening', 'Valencia Opening', 'Mieses Opening: Reversed Rat'],
     side: 'w',
     style: 'Quiet · flexible',
     summary: '1.d3 is a modest start. White often plays e4, Nd2, Ngf3, g3 and Bg2, a King’s Indian Attack setup. Black can take the centre with ...e5 and ...d5.',
@@ -277,7 +277,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Mikenas Defence',
-    match: ['Mikenas Defense'],
+    match: ['Mikenas Defense', 'Mikenas Defense: Lithuanian Variation'],
     side: 'b',
     style: 'Offbeat · fighting',
     summary: 'Black answers 1.d4 with 1...Nc6, aiming for ...e5. After 2.c4 e5 3.d5 the knight retreats, often to e7 and g6, and Black gets a King’s Indian-like fight for the dark squares.',
@@ -331,7 +331,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Polish Defence',
-    match: ['Polish Defense'],
+    match: ['Polish Defense', 'Polish Defense: Spassky Gambit Accepted'],
     side: 'b',
     style: 'Offbeat · tricky',
     summary: 'Black plays 1...b5 against 1.d4, offering the pawn to put the bishop on b7, where it hits e4 and the long diagonal.',
@@ -579,7 +579,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Yusupov-Rubinstein System',
-    match: ['Yusupov-Rubinstein System', 'Rubinstein Opening'],
+    match: ['Yusupov-Rubinstein System', 'Rubinstein Opening', 'Rubinstein Opening: Bogoljubow Defense'],
     side: 'w',
     style: 'Solid · system',
     summary: 'White plays d4, Nf3, e3, Bd3 and b3, putting the dark-squared bishop on b2. It is the Colle-Zukertort setup, aiming at Black’s king with the two bishops and Ne5.',
@@ -608,7 +608,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Pseudo Queen’s Indian Defence',
-    match: ['Pseudo Queen\'s Indian Defense', 'Marienbad System'],
+    match: ['Pseudo Queen\'s Indian Defense', 'Marienbad System', 'Marienbad System: Berg Variation'],
     side: 'b',
     style: 'Solid · flexible',
     summary: 'Black plays ...b6 and ...Bb7 against 1.d4 2.Nf3 before White has played c4. In the Marienbad, Black also plays ...c5 to hit d4.',
@@ -1163,7 +1163,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Three Knights Opening',
-    match: ['Three Knights Opening'],
+    match: ['Three Knights Opening', 'Three Knights Opening: Schlechter Variation'],
     side: 'w',
     style: 'Classical · quiet',
     summary: 'After 1.e4 e5 2.Nf3 Nc6 3.Nc3, Black can avoid the Four Knights with ...Bb4, ...g6 or ...Bc5. This page shows 3...Bb4.',

@@ -460,7 +460,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'King’s Gambit: Traditional Variation',
-    match: ['King\'s Gambit Accepted: Traditional Variation'],
+    match: ['King\'s Gambit Accepted: Traditional Variation', 'King\'s Gambit Accepted: Hanstein Gambit'],
     side: 'b',
     style: 'Classical · solid',
     summary: 'Black holds the gambit pawn with ...g5 and puts a bishop on g7, where it protects the pawn chain and aims at the long diagonal.',
@@ -1037,7 +1037,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Benko Gambit: Zaitsev System',
-    match: ['Benko Gambit: Zaitsev System', 'Benko Gambit: Zaitsev Variation'],
+    match: ['Benko Gambit: Zaitsev System', 'Benko Gambit: Zaitsev Variation', 'Benko Gambit: Nescafe Frappe Attack'],
     side: 'w',
     style: 'Sharp · theoretical',
     summary: 'White meets the Benko by developing the knight instead of taking on a6, then plays e4 and Nb5. The knight on b5 is very annoying and White hopes for a quick e5 break.',
@@ -1116,7 +1116,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Foltys-Leonhardt Variation',
-    match: ['Latvian Gambit Accepted: Foltys-Leonhardt Variation'],
+    match: ['Latvian Gambit Accepted: Foltys-Leonhardt Variation', 'Latvian Gambit Accepted: Leonhardt Variation'],
     side: 'w',
     style: 'Solid · practical',
     summary: 'White retreats the knight to c4 at once, before d4, to avoid the main-line tricks. It is a calm and strong way to meet the Latvian.',
@@ -1230,7 +1230,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Hamppe-Muzio Gambit',
-    match: ['Vienna Game: Hamppe-Muzio Gambit'],
+    match: ['Vienna Game: Hamppe-Muzio Gambit', 'Vienna Game: Hamppe-Muzio'],
     side: 'w',
     style: 'Romantic · all-out attack',
     summary: 'The Muzio idea in the Vienna: White castles and gives the knight on f3 for a big attack down the f-file. It is unsound, but very dangerous over the board.',
@@ -1394,7 +1394,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Ross Gambit',
-    match: ['Zukertort Opening: Ross Gambit'],
+    match: ['Zukertort Opening: Ross Gambit', 'Zukertort Opening: The Walrus'],
     side: 'b',
     style: 'Offbeat · gambit',
     summary: 'Against 1.Nf3, Black plays 1...e5 and offers the pawn. After Nxe5 Nc6 Nxc6 dxc6, Black has open lines for the bishops in return.',

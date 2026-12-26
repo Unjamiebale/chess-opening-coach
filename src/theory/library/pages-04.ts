@@ -320,7 +320,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'French Defence: Paulsen Variation',
-    match: ['French Defense: Paulsen Variation'],
+    match: ['French Defense: Paulsen Variation', 'French Defense: Rubinstein Variation'],
     side: 'b',
     style: 'Solid · main line',
     summary: '3.Nc3 is White’s main move against the French. Black chooses between the Winawer (...Bb4), the Classical (...Nf6) and the Rubinstein (...dxe4). This page shows the Rubinstein.',
@@ -347,7 +347,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Slav Defence: Three Knights',
-    match: ['Slav Defense: Three Knights Variation'],
+    match: ['Slav Defense: Three Knights Variation', 'Slav Defense: Chebanenko Variation'],
     side: 'b',
     style: 'Solid · flexible',
     summary: 'After 3.Nf3 Nf6 4.Nc3, Black can take on c4, play ...e6 (Semi-Slav) or play ...a6 (the Chebanenko). This page shows the Chebanenko, with ...b5 and ...Bg4.',
@@ -554,7 +554,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Sicilian Defence: French Variation',
-    match: ['Sicilian Defense: French Variation'],
+    match: ['Sicilian Defense: French Variation', 'Sicilian Defense: Pin Variation'],
     side: 'b',
     style: 'Flexible · main line',
     summary: '2...e6 keeps many Sicilians open: the Kan, the Taimanov, the Four Knights and the Pin. This page shows the Pin Variation, where Black hits e4 with ...Bb4.',
@@ -756,7 +756,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Semi-Slav: Main Line',
-    match: ['Semi-Slav Defense: Main Line', 'Semi-Slav Defense: Normal Variation'],
+    match: ['Semi-Slav Defense: Main Line', 'Semi-Slav Defense: Normal Variation', 'Semi-Slav Defense: Chigorin Defense'],
     side: 'b',
     style: 'Solid · main line',
     summary: 'The Semi-Slav with 5.e3 Nbd7 6.Bd3. Black can play the Meran with ...dxc4 and ...b5, or the quieter ...Bd6. This page shows ...Bd6 with ...dxe4.',
@@ -995,7 +995,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Vienna Game: Max Lange Defence',
-    match: ['Vienna Game: Max Lange Defense'],
+    match: ['Vienna Game: Max Lange Defense', 'Vienna Game: Paulsen Variation'],
     side: 'w',
     style: 'Quiet · flexible',
     summary: 'Black answers the Vienna with 2...Nc6. White can play f4 (the Vienna Gambit), Bc4, or a quiet g3 and Bg2 setup.',
@@ -1111,7 +1111,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Vienna Game: Falkbeer Variation',
-    match: ['Vienna Game: Falkbeer Variation'],
+    match: ['Vienna Game: Falkbeer Variation', 'Vienna Game: Mieses Variation'],
     side: 'w',
     style: 'Quiet · flexible',
     summary: 'Black answers the Vienna with 2...Nf6. White can play f4, Bc4, or the quiet g3. This page shows g3 and Bg2, with ...d5 for Black.',
@@ -1291,7 +1291,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Queen’s Indian: Fianchetto Variation',
-    match: ['Queen\'s Indian Defense: Fianchetto Variation', 'Queen\'s Indian Defense: Traditional Variation'],
+    match: ['Queen\'s Indian Defense: Fianchetto Variation', 'Queen\'s Indian Defense: Traditional Variation', 'Queen\'s Indian Defense: Classical Variation'],
     side: 'w',
     style: 'Positional · main line',
     summary: 'White fianchettoes against the Queen’s Indian, so both sides fight for the long light-squared diagonal. Black often plays ...Ne4 to swap knights.',

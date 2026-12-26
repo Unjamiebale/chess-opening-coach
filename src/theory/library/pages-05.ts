@@ -182,7 +182,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Bishop’s Opening: Boi Variation',
-    match: ['Bishop\'s Opening: Boi Variation'],
+    match: ['Bishop\'s Opening: Boi Variation', 'Bishop\'s Opening: Philidor Variation', 'Bishop\'s Opening: Pratt Variation'],
     side: 'w',
     style: 'Open · tactical',
     summary: 'Black copies the bishop move with 2...Bc5. White can play c3 and d4, and after ...Nf6 and e5, the game gets sharp.',
@@ -239,7 +239,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Van Geet: Reversed Nimzowitsch',
-    match: ['Van Geet Opening: Reversed Nimzowitsch'],
+    match: ['Van Geet Opening: Reversed Nimzowitsch', 'Van Geet Opening: Napoleon Attack'],
     side: 'w',
     style: 'Flexible · offbeat',
     summary: 'Black answers 1.Nc3 with 1...e5. White can follow with Nf3 and d4, reaching a reversed Nimzowitsch or a Scotch.',
@@ -380,7 +380,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Scandinavian: Modern Variation',
-    match: ['Scandinavian Defense: Modern Variation'],
+    match: ['Scandinavian Defense: Modern Variation', 'Scandinavian Defense: Marshall Variation'],
     side: 'b',
     style: 'Hypermodern · active',
     summary: 'Black takes back on d5 with the knight instead of the queen. White gets space with c4, and Black develops with ...g6 and ...Bg7.',
@@ -460,7 +460,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Old Benoni',
-    match: ['Benoni Defense: Old Benoni'],
+    match: ['Benoni Defense: Old Benoni', 'Benoni Defense: Semi-Benoni'],
     side: 'b',
     style: 'Closed · strategic',
     summary: 'Black answers 1.d4 with 1...c5. After 2.d5 e5, the centre is locked. Black plays on the dark squares and with ...f5, a King’s Indian-like plan.',
@@ -825,7 +825,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Four Knights: Scotch Variation',
-    match: ['Four Knights Game: Scotch Variation'],
+    match: ['Four Knights Game: Scotch Variation', 'Four Knights Game: Scotch Variation Accepted'],
     side: 'w',
     style: 'Classical · open',
     summary: 'White plays 4.d4 in the Four Knights. After ...exd4 Nxd4 Bb4, Black pins the knight and White plays Nxc6 and Bd3.',
@@ -942,7 +942,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Queen’s Indian: Capablanca Variation',
-    match: ['Queen\'s Indian Defense: Capablanca Variation'],
+    match: ['Queen\'s Indian Defense: Capablanca Variation', 'Queen\'s Indian Defense: Riumin Variation'],
     side: 'b',
     style: 'Solid · simplifying',
     summary: 'In the Fianchetto Queen’s Indian, Black checks with ...Bb4+ to swap off a pair of bishops before the game gets complicated.',
@@ -1112,7 +1112,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Queen’s Indian: Petrosian Variation',
-    match: ['Queen\'s Indian Defense: Petrosian Variation'],
+    match: ['Queen\'s Indian Defense: Petrosian Variation', 'Queen\'s Indian Defense: Kasparov-Petrosian Variation'],
     side: 'w',
     style: 'Positional · space',
     summary: 'White plays 4.a3 against the Queen’s Indian, stopping ...Bb4 so that Nc3 and e4 come with no pin. Kasparov used it to great effect.',
@@ -1232,7 +1232,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Scotch Game: Steinitz Variation',
-    match: ['Scotch Game: Steinitz Variation'],
+    match: ['Scotch Game: Steinitz Variation', 'Scotch Game: Horwitz Attack', 'Scotch Game: Rosenthal Variation'],
     side: 'b',
     style: 'Sharp · pawn grab',
     summary: 'Black brings the queen to h4 and grabs the e4-pawn. White gets fast development and threats on c7, and Black’s king often has to walk to d8.',
@@ -1260,7 +1260,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Benoni: Taimanov Attack',
-    match: ['Benoni Defense: Pawn Storm Variation'],
+    match: ['Benoni Defense: Pawn Storm Variation', 'Benoni Defense: Taimanov Variation'],
     side: 'w',
     style: 'Aggressive · space',
     summary: 'White builds a big centre with e4 and f4 against the Modern Benoni, then checks on b5 to disrupt Black’s pieces. It is one of White’s most dangerous lines.',
