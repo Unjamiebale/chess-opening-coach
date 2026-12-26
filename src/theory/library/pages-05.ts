@@ -351,7 +351,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Grünfeld: Counterthrust Variation',
-    match: ['Grünfeld Defense: Counterthrust Variation'],
+    match: ['Grünfeld Defense: Counterthrust Variation', 'Neo-Grünfeld Defense: Exchange Variation'],
     side: 'b',
     style: 'Hypermodern · sharp',
     summary: 'A Grünfeld against the fianchetto, with ...Bg7 first. After cxd5 Nxd5 e4 Nb6, White has a big centre and Black hits it with ...c5.',

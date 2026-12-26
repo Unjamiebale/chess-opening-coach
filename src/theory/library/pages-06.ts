@@ -129,7 +129,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Nimzowitsch Defence: Declined Variation',
-    match: ['Nimzowitsch Defense: Declined Variation'],
+    match: ['Nimzowitsch Defense: Declined Variation', 'Nimzowitsch Defense: Williams Variation'],
     side: 'b',
     style: 'Solid · flexible',
     summary: 'After 1.e4 Nc6 2.Nf3, Black plays ...d6 and ...Bg4, a solid Pirc-like setup.',
@@ -272,7 +272,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Queen’s Gambit Accepted: Saduleto Variation',
-    match: ['Queen\'s Gambit Accepted: Saduleto Variation'],
+    match: ['Queen\'s Gambit Accepted: Saduleto Variation', 'Queen\'s Gambit Accepted: Central Variation'],
     side: 'w',
     style: 'Classical · centre',
     summary: 'White plays 3.e4, taking the whole centre at once. Black can hit it with ...Nf6, ...e5 or ...c5.',
@@ -334,7 +334,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'King’s Indian Attack: Sicilian Variation',
-    match: ['King\'s Indian Attack: Sicilian Variation'],
+    match: ['King\'s Indian Attack: Sicilian Variation', 'King\'s Indian Attack: French Variation'],
     side: 'w',
     style: 'Quiet · system',
     summary: 'Against ...d5 and ...c5, White plays a King’s Indian Attack with g3, Bg2, d3, Nbd2 and e4. White often follows with e5 and a kingside attack.',
@@ -733,7 +733,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Dutch Defence: Classical Variation',
-    match: ['Dutch Defense: Classical Variation'],
+    match: ['Dutch Defense: Classical Variation', 'Dutch Defense: Rubinstein Variation'],
     side: 'b',
     style: 'Solid · flexible',
     summary: 'Black plays ...e6 and ...Nf6 in the Dutch, keeping the choice between the Stonewall (...d5) and the Classical (...d6).',
@@ -843,7 +843,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Queen’s Gambit Declined: Been-Koomen Variation',
-    match: ['Queen\'s Gambit Declined: Been-Koomen Variation'],
+    match: ['Queen\'s Gambit Declined: Been-Koomen Variation', 'Queen\'s Gambit Declined: Pseudo-Tarrasch Variation'],
     side: 'b',
     style: 'Active · countering',
     summary: 'Black answers the pin with ...c5, hitting d4 at once. It leads to open play where Black’s pieces get active.',
@@ -931,7 +931,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Modern Defence: Averbakh System',
-    match: ['Modern Defense: Averbakh System'],
+    match: ['Modern Defense: Averbakh System', 'Modern Defense: Kotov Variation'],
     side: 'w',
     style: 'Positional · space',
     summary: 'White meets the Modern with c4 and e4, a big centre. Black can play ...Nc6 and ...e5, and White closes the centre with d5.',
@@ -1402,7 +1402,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Caro-Kann: Tartakower Variation',
-    match: ['Caro-Kann Defense: Tartakower Variation'],
+    match: ['Caro-Kann Defense: Tartakower Variation', 'Caro-Kann Defense: Forgacs Variation'],
     side: 'b',
     style: 'Active · open',
     summary: 'Black takes back on f6 with the e-pawn, accepting doubled pawns for open lines and quick development.',
