@@ -3,12 +3,18 @@ import { Chess } from 'chess.js'
 import { describe, expect, it } from 'vitest'
 import { Book } from '../src/openings/book'
 import { FUN_LINES } from '../src/openings/fun'
-import { explain, lessonLine, noteFor, plain, theoryFor } from '../src/theory'
+import { chunkFor, explain, lessonLine, loadTheory, noteFor, plain, theoryFor, type Theory } from '../src/theory'
+import { SHELF } from '../src/theory/library/shelf'
 import { THEORY } from '../src/theory/entries'
 import { FUN_THEORY } from '../src/theory/fun'
 
 const book = new Book(JSON.parse(readFileSync('public/openings.json', 'utf8')))
 const names = new Set(book.openings.map((o) => plain(o.name)))
+const chunks = import.meta.glob<{ PAGES: Theory[] }>('../src/theory/library/pages-*.ts', { eager: true })
+const LIBRARY = Object.entries(chunks).sort(([a], [b]) => a.localeCompare(b))
+  .flatMap(([file, { PAGES }]) => PAGES.map((page) => ({ ...page, chunk: file.match(/(pages-\d+)\.ts$/)![1] })))
+/** A page name is real if the book has it, alone or with more after a comma. */
+const isName = (m: string) => names.has(plain(m)) || [...names].some((n) => n.startsWith(`${plain(m)},`))
 const opening = (name: string) => book.openings.find((o) => plain(o.name) === plain(name))!
 
 describe('theory pages', () => {
@@ -17,7 +23,7 @@ describe('theory pages', () => {
     expect(new Set(THEORY.map((t) => t.title)).size).toBe(THEORY.length)
   })
 
-  it.each([...THEORY, ...FUN_THEORY])('$title: legal line, a note for every move, complete page', (theory) => {
+  it.each([...THEORY, ...FUN_THEORY, ...LIBRARY])('$title: legal line, a note for every move, complete page', (theory) => {
     const moves = theory.line.split(' ')
     const game = new Chess()
     for (const san of moves) expect(game.move(san).san).toBe(san)
@@ -29,9 +35,33 @@ describe('theory pages', () => {
     expect(theory.watch.length).toBeGreaterThan(0)
   })
 
-  it.each(THEORY)('$title: names real openings', (theory) => {
-    expect(theory.match.some((m) => names.has(plain(m)))).toBe(true)
-    for (const a of theory.against) expect(names.has(plain(a.name)), a.name).toBe(true)
+  it.each([...THEORY, ...LIBRARY])('$title: names real openings', (theory) => {
+    expect(theory.match.some(isName)).toBe(true)
+    for (const a of theory.against) expect(isName(a.name), a.name).toBe(true)
+  })
+
+  it.each(LIBRARY)('$title: starts from its own opening', (page) => {
+    const line = page.line.split(' ')
+    for (const m of page.match) expect(isName(m), m).toBe(true)
+    const starts = book.openings.filter((o) => page.match.some((m) => plain(o.name) === plain(m) || plain(o.name).startsWith(`${plain(m)},`)))
+    expect(starts.some((o) => o.moves.every((san, i) => line[i] === san)), 'a book move order of the page lies on its line').toBe(true)
+  })
+
+  it('library pages have their own titles and names, and the shelf lists them all', () => {
+    const titles = [...THEORY, ...LIBRARY].map((t) => plain(t.title))
+    expect(new Set(titles).size).toBe(titles.length)
+    const matches = [...THEORY, ...LIBRARY].flatMap((t) => [...new Set(t.match.map(plain))])
+    expect(matches.filter((m, i) => matches.indexOf(m) !== i)).toEqual([])
+    expect(SHELF).toEqual(LIBRARY.map(({ title, match, side, style, line, chunk }) => ({ title, match, side, style, line, chunk })))
+  })
+
+  it('loads a library page when it is needed', async () => {
+    const page = LIBRARY[0]
+    if (!page) return
+    expect(chunkFor(page.match[0])).toBe(page.chunk)
+    await loadTheory(page.match[0])
+    expect(theoryFor(page.match[0])?.title).toBe(page.title)
+    expect(chunkFor(page.match[0])).toBeUndefined()
   })
 
   it('every fun line has a page', () => {

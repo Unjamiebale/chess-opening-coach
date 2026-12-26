@@ -34,7 +34,9 @@ export function renderTheory(
         note.auto && h('small', {}, ' (automatic note)'))
     }))
 
+  // A name the book only has with more after a comma links to its shortest line.
   const linked = (name: string) => book.openings.find((o) => plain(o.name) === plain(name))
+    ?? book.openings.filter((o) => plain(o.name).startsWith(`${plain(name)},`)).sort((a, b) => a.moves.length - b.moves.length)[0]
 
   const parts: (Node | string | false | undefined)[] = [
     h('h2', {}, theory ? `About the ${theory.title}` : opening.name),

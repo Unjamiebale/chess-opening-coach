@@ -2,6 +2,8 @@ import { Chess, type Square } from 'chess.js'
 import type { Opening } from '../openings/book'
 import { COMMON, THEORY, type Theory } from './entries'
 import { FUN_THEORY } from './fun'
+import { SHELF } from './library/shelf'
+import type { Shelf } from './library/types'
 
 export type { Theory }
 
@@ -17,23 +19,51 @@ for (const theory of THEORY) {
   })
 }
 
-/** The page for an opening: a fun line by its name, otherwise the longest matching family. */
-export function theoryFor(name: string): Theory | undefined {
+/** Pages from the library that have been loaded so far. */
+const loaded: Theory[] = []
+const loadedChunks = new Set<string>()
+const CHUNKS = import.meta.glob<{ PAGES: Theory[] }>('./library/pages-*.ts')
+
+/** The entry whose `match` names fit `name` most closely: the longest name it starts with. */
+function closest<T extends { match: string[] }>(name: string, entries: T[]): T | undefined {
   const wanted = plain(name)
-  const fun = FUN_THEORY.find((t) => plain(t.title) === wanted)
-  if (fun) return fun
-  let best: Theory | undefined
+  let best: T | undefined
   let bestLength = 0
-  for (const theory of THEORY) {
-    for (const match of theory.match.map(plain)) {
+  for (const entry of entries) {
+    for (const match of entry.match.map(plain)) {
       const fits = wanted === match || (wanted.startsWith(match) && /^[:, ]/.test(wanted.slice(match.length)))
       if (fits && match.length > bestLength) {
-        best = theory
+        best = entry
         bestLength = match.length
       }
     }
   }
   return best
+}
+
+/** The page for an opening: a fun line by its name, otherwise the closest family or variation page. */
+export function theoryFor(name: string): Theory | undefined {
+  const wanted = plain(name)
+  const fun = FUN_THEORY.find((t) => plain(t.title) === wanted)
+  if (fun) return fun
+  return closest(name, [...THEORY, ...loaded])
+}
+
+/** The library file that holds a closer page for this opening than any loaded so far. */
+export function chunkFor(name: string): string | undefined {
+  if (FUN_THEORY.some((t) => plain(t.title) === plain(name))) return undefined
+  const entry = closest<Shelf | Theory>(name, [...THEORY, ...loaded, ...SHELF])
+  return entry && 'chunk' in entry && !loadedChunks.has(entry.chunk) ? entry.chunk : undefined
+}
+
+/** Loads the library page for an opening, if it has one that isn't loaded yet. */
+export async function loadTheory(name: string): Promise<void> {
+  const chunk = chunkFor(name)
+  if (!chunk) return
+  const { PAGES } = await CHUNKS[`./library/${chunk}.ts`]()
+  if (loadedChunks.has(chunk)) return
+  loadedChunks.add(chunk)
+  loaded.push(...PAGES)
 }
 
 /** The moves to explain: the opening, carried on along the page's main line when it fits. */

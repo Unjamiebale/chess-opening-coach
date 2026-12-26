@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "index": "node scripts/build-index.mjs",
+    "shelf": "node scripts/build-shelf.ts",
     "dev": "npm run index && vite",
     "build": "npm run index && tsc --noEmit && vite build",
     "preview": "vite preview",

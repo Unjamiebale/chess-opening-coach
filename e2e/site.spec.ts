@@ -344,6 +344,21 @@ test('the opening library lists every theory page by group', async ({ page }) =>
   expect(await page.locator('#library li').count()).toBeGreaterThanOrEqual(116)
 })
 
+test('library pages load when opened, from the library or a search', async ({ page }) => {
+  await page.goto('./')
+  await page.locator('#tab-learn').click()
+  // The library lists the pages that are loaded on demand, too.
+  expect(await page.locator('#library li').count()).toBeGreaterThanOrEqual(170)
+  await page.locator('#library summary', { hasText: 'Play after 1.e4' }).click()
+  await page.locator('#library').getByRole('button', { name: /^C\d\d\s*Kieseritzky Gambit/ }).click()
+  await expect(page.locator('#theory h2')).toHaveText('About the Kieseritzky Gambit')
+  await expect(page.locator('#theory')).toContainText('The Kieseritzky: the knight goes to the centre')
+  // A variation found by search gets its own page, not just its family's.
+  await page.locator('#search').fill('Halloween Gambit')
+  await page.locator('#search-list button', { hasText: 'Four Knights Game: Halloween Gambit' }).first().click()
+  await expect(page.locator('#theory h2')).toHaveText('About the Four Knights: Halloween Gambit')
+})
+
 test('colours the kings after checkmate', async ({ page }) => {
   await page.goto('./')
   // Fool's Mate: 1.f3 e5 2.g4 Qh4#

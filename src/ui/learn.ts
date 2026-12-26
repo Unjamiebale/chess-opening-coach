@@ -1,8 +1,10 @@
 import { Chess } from 'chess.js'
 import type { Book, Opening } from '../openings/book'
 import { FUN_LINES, type FunLine } from '../openings/fun'
-import { lessonLine, noteFor, plain, theoryFor, type Theory } from '../theory'
+import { chunkFor, lessonLine, loadTheory, noteFor, plain, theoryFor } from '../theory'
 import { THEORY } from '../theory/entries'
+import { SHELF } from '../theory/library/shelf'
+import type { Shelf } from '../theory/library/types'
 import { loadProgress, record } from '../trainer/schedule'
 import { Board } from './board'
 import { describe, numbered } from './describe'
@@ -106,7 +108,12 @@ export function setUpLearn(
     $('practise-note').hidden = mode !== 'practise'
   }
 
-  function open(chosen: Opening | FunLine, chosenSide?: 'w' | 'b', inTour = false): void {
+  function open(chosen: Opening | FunLine, chosenSide?: 'w' | 'b', inTour = false, ready = false): void {
+    // Library pages load when first opened. Offline, they come from the app's saved copy.
+    if (!ready && chunkFor(chosen.name)) {
+      void loadTheory(chosen.name).catch(() => undefined).then(() => open(chosen, chosenSide, inTour, true))
+      return
+    }
     if (!inTour) {
       const list = 'side' in chosen ? [] : book.variations(chosen)
       tour = list.length ? { root: chosen, list, index: -1 } : undefined
@@ -209,25 +216,28 @@ export function setUpLearn(
   }
 
   /** The dataset opening a theory page starts from: the one furthest along its main line. */
-  function startOf(theory: Theory): Opening | undefined {
-    const names = new Set(theory.match.map(plain))
+  function startOf(theory: Shelf | (typeof THEORY)[number]): Opening | undefined {
+    const names = theory.match.map(plain)
     const line = theory.line.split(' ')
-    const named = book.openings.filter((o) => names.has(plain(o.name)))
+    // A page may name a variation that the book only lists with more after a comma.
+    const exact = book.openings.filter((o) => names.includes(plain(o.name)))
+    const named = exact.length ? exact : book.openings.filter((o) => names.some((n) => plain(o.name).startsWith(`${n},`)))
     const onLine = named.filter((o) => o.moves.every((san, i) => line[i] === san))
     return onLine.sort((a, b) => b.moves.length - a.moves.length)[0]
       ?? named.sort((a, b) => a.moves.length - b.moves.length)[0]
   }
 
-  const GROUPS: [string, (t: Theory) => boolean][] = [
+  type Page = Shelf | (typeof THEORY)[number]
+  const GROUPS: [string, (t: Page) => boolean][] = [
     ['Play after 1.e4 (as White)', (t) => t.side === 'w' && t.line.startsWith('e4 ')],
     ['Against 1.e4 (as Black)', (t) => t.side === 'b' && t.line.startsWith('e4 ')],
     ['Play after 1.d4 (as White)', (t) => t.side === 'w' && t.line.startsWith('d4 ')],
     ['Against 1.d4 (as Black)', (t) => t.side === 'b' && t.line.startsWith('d4 ')],
     ['Other first moves', () => true],
   ]
-  const shelved = new Set<Theory>()
+  const shelved = new Set<Page>()
   $('library').replaceChildren(...GROUPS.map(([label, fits]) => {
-    const entries = THEORY.filter((t) => !shelved.has(t) && fits(t))
+    const entries = [...THEORY, ...SHELF].filter((t) => !shelved.has(t) && fits(t))
       .flatMap((t) => {
         shelved.add(t)
         const o = startOf(t)
