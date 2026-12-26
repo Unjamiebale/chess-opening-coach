@@ -882,7 +882,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Boden-Kieseritzky Gambit',
-    match: ['Bishop\'s Opening: Boden-Kieseritzky Gambit'],
+    match: ['Bishop\'s Opening: Boden-Kieseritzky Gambit', 'Petrov\'s Defense: Italian Variation'],
     side: 'w',
     style: 'Gambit · open',
     summary: 'In the Petrov or Bishop’s Opening, White lets Black take the e4-pawn and develops the queen’s knight instead. After ...Nxc3 dxc3, White has open lines and quick development for the pawn.',

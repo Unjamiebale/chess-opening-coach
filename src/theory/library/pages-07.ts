@@ -143,7 +143,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'King’s Indian Attack: Double Fianchetto',
-    match: ['King\'s Indian Attack: Double Fianchetto'],
+    match: ['King\'s Indian Attack: Double Fianchetto', 'King\'s Indian Attack: Pachman System'],
     side: 'b',
     style: 'Hypermodern · flexible',
     summary: 'Black plays ...d5 and ...g6 against the KIA. Black often takes the centre with ...e5 and develops the knight to e7.',
@@ -293,7 +293,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'French: Wing Gambit (2.Nf3)',
-    match: ['French Defense: Knight Variation'],
+    match: ['French Defense: Knight Variation', 'French Defense: Wing Gambit'],
     side: 'w',
     style: 'Gambit · surprise',
     summary: 'White plays 2.Nf3 against the French. After ...d5 e5 c5, White can offer the b-pawn with b4, the French Wing Gambit, to deflect Black’s c-pawn and take the centre.',
@@ -515,7 +515,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Polish Opening: Queenside Defence',
-    match: ['Polish Opening: Queenside Defense'],
+    match: ['Polish Opening: Queenside Defense', 'Polish Opening: Rooks Swap Line'],
     side: 'b',
     style: 'Active · queenside',
     summary: 'Black plays ...a6 against the Polish b5, opening the a-file. After the rooks swap, the game is calm.',
@@ -691,7 +691,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Caro-Kann: Endgame Offer',
-    match: ['Caro-Kann Defense: Endgame Offer'],
+    match: ['Caro-Kann Defense: Endgame Offer', 'Caro-Kann Defense: Endgame Variation'],
     side: 'w',
     style: 'Quiet · endgame',
     summary: 'White plays 2.Nf3 d5 3.d3, inviting Black to swap queens with ...dxe4. It leads to a calm endgame with few chances for either side.',
@@ -941,7 +941,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Dutch: Raphael Variation',
-    match: ['Dutch Defense: Raphael Variation'],
+    match: ['Dutch Defense: Raphael Variation', 'Queen\'s Pawn Game: Veresov Attack'],
     side: 'w',
     style: 'Quiet · direct',
     summary: 'White plays 2.Nc3 against the Dutch, preparing e4. Black can stop it with ...d5.',
