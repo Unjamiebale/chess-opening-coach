@@ -144,7 +144,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Indian Defence: Spielmann-Indian',
-    match: ['Indian Defense: Spielmann-Indian'],
+    match: ['Indian Defense: Spielmann-Indian', 'Indian Defense: Pseudo-Benko'],
     side: 'b',
     style: 'Active · Benoni-style',
     summary: 'Black hits d4 with 2...c5 against 1.d4 Nf6 2.Nf3. After d5 b5, it becomes a Blumenfeld-style position.',
@@ -412,7 +412,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Three Knights: Steinitz Defence',
-    match: ['Three Knights Opening: Steinitz Defense'],
+    match: ['Three Knights Opening: Steinitz Defense', 'Three Knights Opening: Steinitz-Rosenthal Variation'],
     side: 'b',
     style: 'Hypermodern · fianchetto',
     summary: 'Black plays ...g6 in the Three Knights, preparing ...Bg7. White can open the centre with d4.',
@@ -624,7 +624,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Dutch: Korchnoi Attack',
-    match: ['Dutch Defense: Korchnoi Attack'],
+    match: ['Dutch Defense: Korchnoi Attack', 'Dutch Defense: Janzen-Korchnoi Gambit'],
     side: 'w',
     style: 'Aggressive · gambit',
     summary: 'White plays 2.h3 against the Dutch, preparing g4 to hit the f5-pawn. It is a rare attacking idea.',
@@ -1099,7 +1099,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Queen’s Indian: Anti-Queen’s Indian System',
-    match: ['Queen\'s Indian Defense: Anti-Queen\'s Indian System'],
+    match: ['Queen\'s Indian Defense: Anti-Queen\'s Indian System', 'Queen\'s Indian Defense: Opocensky Variation'],
     side: 'w',
     style: 'Positional · e4 plan',
     summary: 'White plays Nc3 before castling in the Fianchetto Queen’s Indian, preparing Qc2 and e4.',
@@ -1129,7 +1129,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'King’s Indian: Makogonov Variation',
-    match: ['King\'s Indian Defense: Makogonov Variation'],
+    match: ['King\'s Indian Defense: Makogonov Variation', 'King\'s Indian Defense: Karpov System'],
     side: 'w',
     style: 'Positional · restricting',
     summary: 'White plays 5.h3 against the King’s Indian, stopping ...Ng4 and ...Bg4 and preparing Be3 and g4. Black usually answers ...e5 and ...Nh5.',

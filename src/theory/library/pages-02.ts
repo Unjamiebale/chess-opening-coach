@@ -1273,7 +1273,7 @@ export const PAGES: Theory[] = [
   },
   {
     title: 'Lasker Simul Special',
-    match: ['Lasker Simul Special'],
+    match: ['Lasker Simul Special', 'Hungarian Opening: Van Kuijk Gambit'],
     side: 'b',
     style: 'Just for laughs · losing',
     summary: 'After 1.g3, Black plays 1...h5, hoping for 2.Nf3 h4 3.Nxh4 Rxh4 4.gxh4 — but that just gives away a rook for a knight. It is a joke opening, said to be used by Lasker in simuls.',
